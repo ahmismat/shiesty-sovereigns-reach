@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: shiesty-sovereigns-reach
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        value: https://aoprsxhzkhhpqtkslffr.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_5MFXesuO6Q0fM5VEAkNrng_Pq9UnVSN

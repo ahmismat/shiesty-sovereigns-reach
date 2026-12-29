@@ -1,0 +1,17 @@
+{
+  "name": "inkbrawl-moba",
+  "version": "1.0.0",
+  "description": "SHIESTY — Sovereign's Reach: 2-Lane Stylized 3D Parkour MOBA",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.103.0",
+    "three": "^0.188.0"
+  }
+}

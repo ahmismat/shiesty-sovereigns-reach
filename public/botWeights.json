@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "generation": 15,
+  "matchesTrained": 180,
+  "blueWins": 91,
+  "redWins": 89,
+  "avgMatchSec": 217,
+  "skillRating": 1634,
+  "recentWinRate": 0.506,
+  "roles": {
+    "top": {
+      "aggression": 1.008,
+      "kiteFactor": 0.91,
+      "dodgeSensitivity": 0.94,
+      "siegeCommitment": 1.003,
+      "bossPriority": 0.84,
+      "roamThreshold": 0.745,
+      "retreatHpRatio": 0.298,
+      "abilityLeadBias": 0.819
+    },
+    "bot": {
+      "aggression": 0.91,
+      "kiteFactor": 1.038,
+      "dodgeSensitivity": 0.977,
+      "siegeCommitment": 1.073,
+      "bossPriority": 0.873,
+      "roamThreshold": 0.699,
+      "retreatHpRatio": 0.35,
+      "abilityLeadBias": 0.824
+    },
+    "jungle": {
+      "aggression": 0.996,
+      "kiteFactor": 0.981,
+      "dodgeSensitivity": 0.967,
+      "siegeCommitment": 0.956,
+      "bossPriority": 1.199,
+      "roamThreshold": 0.943,
+      "retreatHpRatio": 0.374,
+      "abilityLeadBias": 0.887
+    }
+  },
+  "history": [
+    {
+      "gen": 1,
+      "chalWins": 7,
+      "baseWins": 5,
+      "avgSec": 219,
+      "rating": 1242
+    },
+    {
+      "gen": 2,
+      "chalWins": 6,
+      "baseWins": 6,
+      "avgSec": 217,
+      "rating": 1260
+    },
+    {
+      "gen": 3,
+      "chalWins": 11,
+      "baseWins": 1,
+      "avgSec": 215,
+      "rating": 1298
+    },
+    {
+      "gen": 4,
+      "chalWins": 4,
+      "baseWins": 8,
+      "avgSec": 221,
+      "rating": 1316
+    },
+    {
+      "gen": 5,
+      "chalWins": 5,
+      "baseWins": 7,
+      "avgSec": 213,
+      "rating": 1344
+    },
+    {
+      "gen": 6,
+      "chalWins": 5,
+      "baseWins": 7,
+      "avgSec": 224,
+      "rating": 1372
+    },
+    {
+      "gen": 7,
+      "chalWins": 7,
+      "baseWins": 5,
+      "avgSec": 217,
+      "rating": 1410
+    },
+    {
+      "gen": 8,
+      "chalWins": 7,
+      "baseWins": 5,
+      "avgSec": 218,
+      "rating": 1438
+    },
+    {
+      "gen": 9,
+      "chalWins": 8,
+      "baseWins": 4,
+      "avgSec": 218,
+      "rating": 1466
+    },
+    {
+      "gen": 10,
+      "chalWins": 7,
+      "baseWins": 5,
+      "avgSec": 215,
+      "rating": 1494
+    },
+    {
+      "gen": 11,
+      "chalWins": 4,
+      "baseWins": 8,
+      "avgSec": 216,
+      "rating": 1512
+    },
+    {
+      "gen": 12,
+      "chalWins": 7,
+      "baseWins": 5,
+      "avgSec": 214,
+      "rating": 1550
+    },
+    {
+      "gen": 13,
+      "chalWins": 5,
+      "baseWins": 7,
+      "avgSec": 220,
+      "rating": 1568
+    },
+    {
+      "gen": 14,
+      "chalWins": 5,
+      "baseWins": 7,
+      "avgSec": 214,
+      "rating": 1596
+    },
+    {
+      "gen": 15,
+      "chalWins": 7,
+      "baseWins": 5,
+      "avgSec": 211,
+      "rating": 1634
+    }
+  ]
+}

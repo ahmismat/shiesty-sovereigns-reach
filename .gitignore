@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Local 3D generation tooling (nested .git repo + large PDFs, unused at runtime)
+tools/
+
+# Local environment & secret files
+.env
+.env.*
+*.pem
+*.key
+
+# OS, Python, Blender & log artifacts
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+*.blend1
+*.blend2
+*.log

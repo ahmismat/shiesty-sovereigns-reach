@@ -1,0 +1,2465 @@
+/* ============================================================================
+   SHIESTY — Sovereign's Reach | Modern 2026 LoL Hextech Item Shop (v=83)
+   ALL rules strictly scoped under #shop-modal.lol-shop-v81 — zero HUD bleed!
+   Palette: Deep Navy Obsidian (#050a11 / #0b1521 / #0f1d2c),
+            Burnished Antique Gold (#c89b3c / #f0d384 / #785a28),
+            Ivory Parchment (#f2ead8), Hextech Cyan (#0ac8b9), Emerald (#2ee59d)
+   ============================================================================ */
+
+@keyframes lolShopV81FadeIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.988); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes lolShopV81BuyFlash {
+  0%   { box-shadow: 0 0 0 0 rgba(46, 229, 157, 0.90), inset 0 0 22px rgba(10, 200, 185, 0.62); }
+  100% { box-shadow: 0 0 0 11px rgba(46, 229, 157, 0), inset 0 0 0 rgba(10, 200, 185, 0); }
+}
+
+@keyframes lolShopV81SellFlash {
+  0%   { box-shadow: 0 0 0 0 rgba(240, 180, 68, 0.88), inset 0 0 16px rgba(232, 90, 90, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(240, 180, 68, 0), inset 0 0 0 rgba(232, 90, 90, 0); }
+}
+
+@keyframes lolShopV81UndoFlash {
+  0%   { box-shadow: 0 0 0 0 rgba(96, 205, 255, 0.85), inset 0 0 18px rgba(10, 200, 185, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(96, 205, 255, 0), inset 0 0 0 rgba(10, 200, 185, 0); }
+}
+
+@keyframes lolShopV81DenyShake {
+  0%, 100% { transform: translateX(0); }
+  22%      { transform: translateX(-4px); }
+  48%      { transform: translateX(4px); }
+  74%      { transform: translateX(-2px); }
+}
+
+@keyframes lolShopV81ToastPop {
+  0%   { opacity: 0; transform: translateY(4px) scale(0.96); }
+  15%  { opacity: 1; transform: translateY(0) scale(1); }
+  80%  { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-2px) scale(0.98); }
+}
+
+#shop-modal.lol-shop-v81.hidden,
+#shop-modal.shop-modal.lol-shop-v81.hidden {
+  display: none !important;
+}
+
+#shop-modal.lol-shop-v81,
+#shop-modal.shop-modal.lol-shop-v81 {
+  --ls-bg-abyss: #050a11;
+  --ls-bg-deep: #070e17;
+  --ls-bg-main: #0a1420;
+  --ls-bg-panel: #0f1d2c;
+  --ls-bg-card: #0c1825;
+  --ls-bg-slot: #060c14;
+  --ls-bg-hover: #142638;
+  --ls-gold: #c89b3c;
+  --ls-gold-hi: #f0d384;
+  --ls-gold-dim: #785a28;
+  --ls-gold-line: rgba(200, 155, 60, 0.28);
+  --ls-gold-line-hi: rgba(240, 211, 132, 0.62);
+  --ls-ivory: #f2ead8;
+  --ls-text: #c9d5e2;
+  --ls-muted: #78889a;
+  --ls-slate: #435364;
+  --ls-teal: #0ac8b9;
+  --ls-teal-hi: #7ffbf0;
+  --ls-emerald: #2ee59d;
+  --ls-emerald-dim: rgba(46, 229, 157, 0.24);
+  --ls-danger: #f06565;
+  --ls-font-display: 'Cinzel', 'Oxanium', Georgia, serif;
+  --ls-font-ui: 'Inter', 'Outfit', system-ui, -apple-system, sans-serif;
+  --ls-font-mono: 'JetBrains Mono', 'Outfit', monospace;
+
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 176px !important;
+  top: auto !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(1160px, calc(100vw - 24px)) !important;
+  height: min(608px, calc(100vh - 228px)) !important;
+  max-height: calc(100vh - 228px) !important;
+  min-height: 416px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 3px !important;
+  border: 1px solid #c89b3c !important;
+  background:
+    radial-gradient(ellipse 62% 52% at 86% 32%, rgba(10, 140, 158, 0.24) 0%, rgba(10, 20, 32, 0) 68%),
+    radial-gradient(ellipse 52% 28% at 28% 0%, rgba(200, 155, 60, 0.12) 0%, rgba(10, 20, 32, 0) 72%),
+    radial-gradient(ellipse 40% 24% at 48% 0%, rgba(10, 200, 185, 0.08) 0%, rgba(10, 20, 32, 0) 70%),
+    linear-gradient(180deg, #0b1623 0%, #09121d 54%, #060c14 100%) !important;
+  box-shadow:
+    0 30px 88px rgba(0, 0, 0, 0.90),
+    0 0 0 1px rgba(120, 90, 40, 0.78),
+    0 0 0 3px rgba(4, 8, 14, 0.94),
+    0 0 42px rgba(10, 120, 138, 0.14),
+    inset 0 1px 0 rgba(242, 234, 216, 0.22),
+    inset 0 0 40px rgba(0, 0, 0, 0.52) !important;
+  color: var(--ls-ivory) !important;
+  font-family: var(--ls-font-ui) !important;
+  z-index: 36 !important;
+  pointer-events: auto !important;
+  user-select: none !important;
+  animation: lolShopV81FadeIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#shop-modal.lol-shop-v81 *,
+#shop-modal.lol-shop-v81 *::before,
+#shop-modal.lol-shop-v81 *::after {
+  box-sizing: border-box;
+}
+
+/* Geometric gilded Hextech L-bracket corner crests (flush inside frame so never clipped!) */
+#shop-modal.lol-shop-v81::before,
+#shop-modal.lol-shop-v81::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-top: 2px solid var(--ls-gold-hi);
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0.92;
+}
+#shop-modal.lol-shop-v81::before { left: 3px; border-left: 2px solid var(--ls-gold-hi); box-shadow: inset 2px 2px 5px rgba(240, 211, 132, 0.24); }
+#shop-modal.lol-shop-v81::after  { right: 3px; border-right: 2px solid var(--ls-gold-hi); box-shadow: inset -2px 2px 5px rgba(240, 211, 132, 0.24); }
+
+#shop-modal.lol-shop-v81 button {
+  font-family: var(--ls-font-ui);
+  color: inherit;
+  cursor: pointer;
+}
+
+#shop-modal.lol-shop-v81 button:focus-visible,
+#shop-modal.lol-shop-v81 input:focus-visible {
+  outline: 1.5px solid #f4d88c;
+  outline-offset: -1px;
+}
+#shop-modal.lol-shop-v81 .ls-nav-tab:focus-visible,
+#shop-modal.lol-shop-v81 .ls-qc-btn:focus-visible,
+#shop-modal.lol-shop-v81 .ls-tile:focus-visible,
+#shop-modal.lol-shop-v81 .ls-rec-item:focus-visible,
+#shop-modal.lol-shop-v81 .ls-tree-node:focus-visible,
+#shop-modal.lol-shop-v81 .ls-cta-btn:focus-visible,
+#shop-modal.lol-shop-v81 #shop-close-btn:focus-visible {
+  outline: 1.5px solid #f4d88c;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px rgba(6, 12, 20, 0.90), 0 0 12px rgba(240, 211, 132, 0.42);
+  z-index: 5;
+}
+#shop-modal.lol-shop-v81 .ls-nav-tab:focus-visible,
+#shop-modal.lol-shop-v81 #shop-close-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Custom thin burnished antique-gold scrollbars */
+#shop-modal.lol-shop-v81 .ls-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+#shop-modal.lol-shop-v81 .ls-scroll::-webkit-scrollbar-track {
+  background: #050a11;
+  border-left: 1px solid rgba(200, 155, 60, 0.14);
+}
+#shop-modal.lol-shop-v81 .ls-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(240, 211, 132, 0.68), rgba(140, 102, 42, 0.72));
+  border: 1px solid #060c14;
+  border-radius: 3px;
+}
+#shop-modal.lol-shop-v81 .ls-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #fff0b8, #c89b3c);
+}
+
+/* ============================================================================
+   1. ROOT SHELL — 2-Column Main Split: (Left Shop Surface | Right Build Tree)
+   ============================================================================ */
+#shop-modal.lol-shop-v81 .ls-root {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 342px;
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Bottom geometric gilded L-bracket corner accents */
+#shop-modal.lol-shop-v81 .ls-root::before,
+#shop-modal.lol-shop-v81 .ls-root::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 14px;
+  height: 14px;
+  border-bottom: 2px solid var(--ls-gold);
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0.78;
+}
+#shop-modal.lol-shop-v81 .ls-root::before { left: 3px; border-left: 2px solid var(--ls-gold); }
+#shop-modal.lol-shop-v81 .ls-root::after  { right: 3px; border-right: 2px solid var(--ls-gold); }
+
+/* Top ambient Hextech cyan/gold sheen hairline spanning full modal */
+#shop-modal.lol-shop-v81 .ls-left-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid rgba(200, 155, 60, 0.38);
+  background: linear-gradient(180deg, rgba(13, 24, 36, 0.94) 0%, rgba(8, 16, 26, 0.97) 100%);
+  box-shadow: inset -1px 0 0 rgba(10, 200, 185, 0.08);
+}
+
+#shop-modal.lol-shop-v81 .ls-left-shell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(200, 155, 60, 0.1) 0%, rgba(240, 211, 132, 0.52) 22%, rgba(10, 200, 185, 0.72) 52%, rgba(240, 211, 132, 0.52) 82%, rgba(200, 155, 60, 0.1) 100%);
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Top Header Tab Bar with crisp corner Hextech filigree rivets */
+#shop-modal.lol-shop-v81 .ls-topbar {
+  flex: 0 0 48px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px 0 14px;
+  background:
+    radial-gradient(ellipse 42% 110% at 50% 100%, rgba(10, 200, 185, 0.09), transparent 72%),
+    linear-gradient(180deg, #122132 0%, #0b1520 100%);
+  border-bottom: 1px solid rgba(200, 155, 60, 0.38);
+  box-shadow: inset 0 1px 0 rgba(240, 211, 132, 0.20), inset 0 -1px 0 rgba(10, 200, 185, 0.10);
+  position: relative;
+}
+#shop-modal.lol-shop-v81 .ls-topbar::before,
+#shop-modal.lol-shop-v81 .ls-topbar::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  width: 5px;
+  height: 5px;
+  background: radial-gradient(circle at 32% 32%, #fff3c4, #c89b3c 60%, #5b3f10 100%);
+  border: 1px solid #060c14;
+  transform: rotate(45deg);
+  pointer-events: none;
+  z-index: 7;
+}
+#shop-modal.lol-shop-v81 .ls-topbar::before { left: 6px; }
+#shop-modal.lol-shop-v81 .ls-topbar::after  { right: 6px; }
+
+#shop-modal.lol-shop-v81 .ls-brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(200, 155, 60, 0.18);
+  flex-shrink: 0;
+}
+
+#shop-modal.lol-shop-v81 .ls-brand-ico {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(240, 211, 132, 0.52);
+  background: linear-gradient(180deg, #132333, #070e17);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(242, 234, 216, 0.18), 0 0 8px rgba(200, 155, 60, 0.16);
+  overflow: hidden;
+}
+#shop-modal.lol-shop-v81 .ls-brand-ico img,
+#shop-modal.lol-shop-v81 .ls-brand-ico svg {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  display: block;
+}
+
+#shop-modal.lol-shop-v81 .ls-brand-title {
+  font-family: var(--ls-font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ls-gold-hi);
+  text-shadow: 0 1px 6px rgba(200, 155, 60, 0.28);
+  white-space: nowrap;
+}
+
+#shop-modal.lol-shop-v81 .ls-nav-tabs {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+}
+
+#shop-modal.lol-shop-v81 .ls-nav-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  background: transparent;
+  border: none;
+  font-family: var(--ls-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #8496a8;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.16s ease, opacity 0.16s ease;
+}
+
+#shop-modal.lol-shop-v81 .ls-nav-tab::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(240, 211, 132, 0.45) 35%, rgba(240, 211, 132, 0.75) 50%, rgba(240, 211, 132, 0.45) 65%, transparent 100%);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+#shop-modal.lol-shop-v81 .ls-nav-tab:hover {
+  color: var(--ls-ivory);
+}
+#shop-modal.lol-shop-v81 .ls-nav-tab:hover::after {
+  transform: scaleX(0.75);
+  opacity: 0.65;
+}
+
+#shop-modal.lol-shop-v81 .ls-nav-tab:active {
+  transform: scale(0.97);
+}
+
+#shop-modal.lol-shop-v81 .ls-nav-tab.active {
+  color: #fffaf0;
+  background: linear-gradient(180deg, rgba(10, 200, 185, 0) 14%, rgba(10, 200, 185, 0.16) 100%);
+  text-shadow: 0 0 12px rgba(10, 200, 185, 0.52);
+}
+
+#shop-modal.lol-shop-v81 .ls-nav-tab.active::after {
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, var(--ls-gold) 16%, var(--ls-teal) 36%, #eafffd 50%, var(--ls-teal) 64%, var(--ls-gold) 84%, transparent 100%);
+  box-shadow: 0 0 12px rgba(10, 200, 185, 0.90), 0 -2px 10px rgba(240, 211, 132, 0.28);
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+#shop-modal.lol-shop-v81 .ls-nav-tab.active::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4.5px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: #f0fffd;
+  border: 1px solid var(--ls-gold-hi);
+  box-shadow: 0 0 9px rgba(10, 200, 185, 0.92), 0 0 4px rgba(240, 211, 132, 0.65);
+  transform: rotate(45deg);
+  z-index: 3;
+}
+
+#shop-modal.lol-shop-v81 .ls-top-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#shop-modal.lol-shop-v81 .ls-slot-pill,
+#shop-modal.lol-shop-v81 .ls-top-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(10, 18, 28, 0.96), rgba(5, 10, 16, 0.96));
+  border: 1px solid rgba(200, 155, 60, 0.42);
+  font-family: var(--ls-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(242, 234, 216, 0.08);
+}
+
+#shop-modal.lol-shop-v81 .ls-slot-pill {
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
+}
+#shop-modal.lol-shop-v81 .ls-slot-pill.is-full {
+  border-color: #f59e0b;
+  color: #fde68a;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+}
+
+#shop-modal.lol-shop-v81 .ls-top-gold {
+  color: #f7de94;
+  border-color: rgba(240, 211, 132, 0.56);
+  text-shadow: 0 0 8px rgba(240, 211, 132, 0.22);
+}
+
+#shop-modal.lol-shop-v81 .ls-coin-ico {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#shop-modal.lol-shop-v81 .ls-coin-ico img,
+#shop-modal.lol-shop-v81 .ls-coin-ico svg {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Search & Quick-Class Toolbar */
+#shop-modal.lol-shop-v81 .ls-searchbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 12px 7px;
+  background: rgba(8, 15, 24, 0.96);
+  border-bottom: 1px solid rgba(200, 155, 60, 0.26);
+}
+
+#shop-modal.lol-shop-v81 .ls-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 31px;
+  background: #050a11;
+  border: 1px solid rgba(140, 108, 48, 0.68);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+#shop-modal.lol-shop-v81 .ls-search-wrap:hover {
+  border-color: rgba(200, 155, 60, 0.86);
+}
+#shop-modal.lol-shop-v81 .ls-search-wrap:focus-within {
+  border-color: #f4d88c;
+  box-shadow:
+    0 0 0 1px rgba(244, 216, 140, 0.42),
+    0 0 12px rgba(200, 155, 60, 0.24),
+    inset 0 1px 4px rgba(0, 0, 0, 0.72);
+}
+
+#shop-modal.lol-shop-v81 .ls-search-ico {
+  width: 14px;
+  height: 14px;
+  margin-left: 10px;
+  color: var(--ls-gold);
+  flex-shrink: 0;
+  pointer-events: none;
+  transition: color 0.14s ease;
+}
+#shop-modal.lol-shop-v81 .ls-search-wrap:focus-within .ls-search-ico {
+  color: #ffe79a;
+}
+
+#shop-modal.lol-shop-v81 .ls-search-input {
+  flex: 1 1 auto;
+  height: 100%;
+  padding: 0 9px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ls-ivory);
+  font-family: var(--ls-font-ui);
+  font-size: 0.77rem;
+  user-select: text;
+}
+#shop-modal.lol-shop-v81 .ls-search-input::placeholder { color: #66788a; }
+
+#shop-modal.lol-shop-v81 .ls-search-clear {
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #8f9dab;
+  font-size: 0.94rem;
+  line-height: 1;
+}
+#shop-modal.lol-shop-v81 .ls-search-clear:hover { color: var(--ls-ivory); }
+#shop-modal.lol-shop-v81 .ls-search-clear.hidden { display: none; }
+
+#shop-modal.lol-shop-v81 .ls-quickclass-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#shop-modal.lol-shop-v81 .ls-quickclass-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+#shop-modal.lol-shop-v81 .ls-qc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #0f1c2b 0%, #09121d 100%);
+  border: 1px solid rgba(200, 155, 60, 0.24);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(242, 234, 216, 0.06);
+  color: #96a6b8;
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease, transform 0.10s ease, box-shadow 0.12s ease;
+}
+#shop-modal.lol-shop-v81 .ls-qc-btn svg { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.86; transition: color 0.12s ease, opacity 0.12s ease; }
+#shop-modal.lol-shop-v81 .ls-qc-btn:hover {
+  color: #fff2be;
+  border-color: rgba(240, 211, 132, 0.52);
+  background: linear-gradient(180deg, rgba(200, 155, 60, 0.18), rgba(14, 24, 36, 0.96));
+  transform: translateY(-1px);
+}
+#shop-modal.lol-shop-v81 .ls-qc-btn:hover svg { color: var(--ls-gold-hi); opacity: 1; }
+#shop-modal.lol-shop-v81 .ls-qc-btn:active { transform: translateY(0) scale(0.96); }
+#shop-modal.lol-shop-v81 .ls-qc-btn.active {
+  position: relative;
+  color: #fff8e2;
+  border-color: rgba(240, 211, 132, 0.84);
+  background: linear-gradient(180deg, rgba(200, 155, 60, 0.28), rgba(10, 200, 185, 0.12));
+  box-shadow: inset 0 1px 0 rgba(255, 240, 185, 0.28), inset 0 -2px 0 var(--ls-gold-hi), 0 0 11px rgba(240, 211, 132, 0.22);
+}
+#shop-modal.lol-shop-v81 .ls-qc-btn.active svg { color: #ffe79a; opacity: 1; }
+
+#shop-modal.lol-shop-v81 .ls-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #132334, #09131e);
+  border: 1px solid rgba(200, 155, 60, 0.46);
+  color: var(--ls-gold-hi);
+  font-size: 0.60rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+#shop-modal.lol-shop-v81 .ls-sort-btn:hover {
+  border-color: var(--ls-gold-hi);
+  background: rgba(200, 155, 60, 0.16);
+  transform: translateY(-1px);
+}
+#shop-modal.lol-shop-v81 .ls-sort-btn svg { width: 12px; height: 12px; }
+
+/* ============================================================================
+   2. MAIN BODY: LEFT VERTICAL STAT FILTER RAIL + CENTER ITEM GRID
+   ============================================================================ */
+#shop-modal.lol-shop-v81 .ls-body-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 146px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+#shop-modal.lol-shop-v81 .ls-filter-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 7px 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, #070f19 0%, #050a11 100%);
+  border-right: 1px solid rgba(200, 155, 60, 0.24);
+}
+
+#shop-modal.lol-shop-v81 .ls-rail-heading {
+  padding: 2px 6px 5px;
+  font-family: var(--ls-font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #8c7852;
+  text-transform: uppercase;
+}
+
+#shop-modal.lol-shop-v81 .ls-rail-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 5px 6px 5px 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: #96a6b8;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+#shop-modal.lol-shop-v81 .ls-rail-ico-well {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: rgba(12, 22, 34, 0.85);
+  border: 1px solid rgba(200, 155, 60, 0.18);
+  color: #99a8b8;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+#shop-modal.lol-shop-v81 .ls-rail-ico-well svg { width: 12px; height: 12px; }
+
+#shop-modal.lol-shop-v81 .ls-rail-btn:hover {
+  color: var(--ls-ivory);
+  background: rgba(200, 155, 60, 0.08);
+  border-color: rgba(200, 155, 60, 0.24);
+  transform: translateX(1px);
+}
+#shop-modal.lol-shop-v81 .ls-rail-btn:hover .ls-rail-ico-well {
+  border-color: rgba(240, 211, 132, 0.45);
+  color: var(--ls-gold-hi);
+}
+
+#shop-modal.lol-shop-v81 .ls-rail-btn.active {
+  color: #f9f4e8;
+  background: linear-gradient(90deg, rgba(10, 200, 185, 0.18) 0%, rgba(200, 155, 60, 0.07) 100%);
+  border-color: rgba(10, 200, 185, 0.44);
+}
+#shop-modal.lol-shop-v81 .ls-rail-btn.active .ls-rail-ico-well {
+  border-color: var(--ls-teal);
+  color: var(--ls-teal-hi);
+  background: rgba(10, 200, 185, 0.16);
+  box-shadow: 0 0 8px rgba(10, 200, 185, 0.24);
+}
+#shop-modal.lol-shop-v81 .ls-rail-btn.active::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--ls-teal);
+  box-shadow: 0 0 8px rgba(10, 200, 185, 0.85);
+}
+
+#shop-modal.lol-shop-v81 .ls-rail-btn-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#shop-modal.lol-shop-v81 .ls-rail-count {
+  margin-left: auto;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(6, 12, 20, 0.72);
+  font-family: var(--ls-font-mono);
+  font-size: 0.54rem;
+  font-variant-numeric: tabular-nums;
+  color: #607082;
+}
+#shop-modal.lol-shop-v81 .ls-rail-btn.active .ls-rail-count {
+  color: var(--ls-teal-hi);
+  background: rgba(10, 200, 185, 0.14);
+}
+
+#shop-modal.lol-shop-v81 .ls-rail-sep {
+  height: 1px;
+  margin: 6px 5px;
+  background: linear-gradient(90deg, rgba(200, 155, 60, 0.32), rgba(200, 155, 60, 0.05));
+}
+
+/* Center Scrollable Area — CRITICAL GUARD: MUST stay display: block !important */
+#shop-modal.lol-shop-v81 .ls-center-pane {
+  display: block !important;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 15px 18px;
+  background:
+    radial-gradient(ellipse 84% 40% at 50% 0%, rgba(200, 155, 60, 0.07), transparent 64%),
+    radial-gradient(ellipse 60% 35% at 88% 12%, rgba(10, 200, 185, 0.05), transparent 60%),
+    rgba(9, 17, 27, 0.90);
+}
+
+#shop-modal.lol-shop-v81 .ls-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 46px 20px;
+  text-align: center;
+  color: #a4b2c2;
+  font-size: 0.79rem;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  border: 1px dashed rgba(200, 155, 60, 0.34);
+  border-radius: 3px;
+  background: radial-gradient(ellipse 62% 82% at 50% 50%, rgba(200, 155, 60, 0.07), rgba(6, 12, 20, 0.88) 72%);
+  box-shadow: inset 0 1px 0 rgba(242, 234, 216, 0.06);
+}
+#shop-modal.lol-shop-v81 .ls-empty::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: rgba(200, 155, 60, 0.28);
+  border: 1px solid rgba(240, 211, 132, 0.56);
+  transform: rotate(45deg);
+}
+
+/* --- ALL ITEMS: Gold-Ruled Section Headers & Square LoL Tiles --- */
+#shop-modal.lol-shop-v81 .ls-section { margin-bottom: 15px; }
+#shop-modal.lol-shop-v81 .ls-section:last-child { margin-bottom: 4px; }
+
+#shop-modal.lol-shop-v81 .ls-section-hdr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 9px;
+  font-family: var(--ls-font-display);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  color: var(--ls-gold-hi);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  text-transform: uppercase;
+}
+#shop-modal.lol-shop-v81 .ls-section-hdr::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(240, 211, 132, 0.56) 0%, rgba(200, 155, 60, 0.08) 100%);
+}
+#shop-modal.lol-shop-v81 .ls-section-cnt {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: #070f19;
+  border: 1px solid rgba(200, 155, 60, 0.24);
+  font-family: var(--ls-font-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: #b5a37e;
+  letter-spacing: 0.02em;
+}
+
+#shop-modal.lol-shop-v81 .ls-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 9px 7px;
+}
+
+#shop-modal.lol-shop-v81 .ls-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 2px 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  text-align: center;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.12s ease, border-color 0.12s ease;
+}
+
+#shop-modal.lol-shop-v81 .ls-tile:hover {
+  background: linear-gradient(180deg, rgba(240, 211, 132, 0.13) 0%, rgba(16, 26, 38, 0.78) 100%);
+  border-color: rgba(240, 211, 132, 0.54);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 185, 0.22), 0 4px 12px rgba(0, 0, 0, 0.44);
+  transform: translateY(-2px);
+  z-index: 2;
+}
+#shop-modal.lol-shop-v81 .ls-tile:active {
+  transform: translateY(0) scale(0.96);
+}
+#shop-modal.lol-shop-v81 .ls-tile:hover .ls-tile-frame {
+  border-color: #f4d98d;
+}
+#shop-modal.lol-shop-v81 .ls-tile-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 25%, rgba(245, 216, 135, 0.30) 48%, rgba(255, 250, 232, 0.18) 54%, transparent 75%);
+  transform: translateX(-130%);
+  opacity: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.20s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+#shop-modal.lol-shop-v81 .ls-tile:hover .ls-tile-frame::after {
+  transform: translateX(135%);
+  opacity: 1;
+}
+
+#shop-modal.lol-shop-v81 .ls-tile.is-affordable:not(.is-owned) .ls-tile-frame {
+  box-shadow:
+    inset 0 0 10px rgba(240, 211, 132, 0.14),
+    0 0 9px rgba(200, 155, 60, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.50);
+}
+#shop-modal.lol-shop-v81 .ls-tile.is-forgeable .ls-tile-frame {
+  box-shadow:
+    inset 0 0 10px rgba(10, 200, 185, 0.22),
+    0 0 11px rgba(10, 200, 185, 0.38),
+    0 2px 6px rgba(0, 0, 0, 0.50);
+}
+
+#shop-modal.lol-shop-v81 .ls-tile.is-selected {
+  background: linear-gradient(180deg, rgba(10, 200, 185, 0.22) 0%, rgba(7, 22, 32, 0.94) 100%);
+  border-color: #6df8ec;
+  box-shadow:
+    inset 0 1px 0 rgba(205, 255, 251, 0.30),
+    0 0 0 1px rgba(10, 200, 185, 0.28),
+    0 0 16px rgba(10, 200, 185, 0.32);
+}
+#shop-modal.lol-shop-v81 .ls-tile.is-selected::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: #ebfffd;
+  border: 1px solid #0ac8b9;
+  transform: rotate(45deg);
+  pointer-events: none;
+  z-index: 4;
+}
+#shop-modal.lol-shop-v81 .ls-tile.is-selected .ls-tile-cost {
+  color: #e6fffd;
+  border-color: rgba(109, 248, 236, 0.72);
+  background: #072228;
+}
+
+#shop-modal.lol-shop-v81 .ls-tile.just-bought { animation: lolShopV81BuyFlash 0.50s ease-out; }
+
+#shop-modal.lol-shop-v81 .ls-tile-frame {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 2px;
+  border: 1.5px solid #59636e;
+  background: #060b12;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 1px 0 rgba(242, 234, 216, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.76),
+    inset 0 0 12px rgba(0, 0, 0, 0.68),
+    0 3px 8px rgba(0, 0, 0, 0.54);
+}
+
+#shop-modal.lol-shop-v81 .ls-tile.is-selected .ls-tile-frame {
+  border-color: #b4fff9 !important;
+  box-shadow: 0 0 12px rgba(10, 200, 185, 0.78), inset 0 0 8px rgba(10, 200, 185, 0.28);
+}
+
+#shop-modal.lol-shop-v81 .ls-tile-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#shop-modal.lol-shop-v81 .ls-tile.is-unaffordable .ls-tile-frame img { filter: saturate(0.50) brightness(0.68); }
+#shop-modal.lol-shop-v81 .ls-tile.is-blocked .ls-tile-frame img { filter: grayscale(0.75) brightness(0.52); }
+
+/* Tier frame borders */
+#shop-modal.lol-shop-v81 .ls-tier-consumable { border-color: #c25555; }
+#shop-modal.lol-shop-v81 .ls-tier-starter    { border-color: #5ca65c; }
+#shop-modal.lol-shop-v81 .ls-tier-boots      { border-color: #3da8d4; }
+#shop-modal.lol-shop-v81 .ls-tier-basic      { border-color: #6b7b8c; }
+#shop-modal.lol-shop-v81 .ls-tier-epic       { border-color: #a672d6; }
+#shop-modal.lol-shop-v81 .ls-tier-mythic     { border-color: #f0c858; box-shadow: inset 0 0 10px rgba(240, 200, 88, 0.24), 0 0 9px rgba(240, 200, 88, 0.26); }
+#shop-modal.lol-shop-v81 .ls-tier-legend     { border-color: #d6a442; }
+
+#shop-modal.lol-shop-v81 .ls-tier-pip {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  padding: 0 3px;
+  height: 12px;
+  line-height: 12px;
+  font-family: var(--ls-font-mono);
+  font-size: 0.48rem;
+  font-weight: 800;
+  border-radius: 1px;
+  background: rgba(5, 10, 16, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f0e6d2;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-tier-pip.m  { border-color: #f0c858; color: #ffe79a; }
+#shop-modal.lol-shop-v81 .ls-tier-pip.l  { border-color: #c084fc; color: #ead8ff; }
+#shop-modal.lol-shop-v81 .ls-tier-pip.b2 { border-color: #38bdf8; color: #bce8ff; }
+
+#shop-modal.lol-shop-v81 .ls-owned-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 3;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: #073326;
+  border: 1px solid #4df7b2;
+  color: #c2ffe4;
+  font-family: var(--ls-font-mono);
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+  box-shadow: 0 0 0 1px rgba(4, 12, 10, 0.92), 0 2px 6px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+#shop-modal.lol-shop-v81 .ls-lock-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: rgba(11, 16, 24, 0.94);
+  border: 1px solid #6b7b8c;
+  color: #cbd5e1;
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-lock-badge svg { width: 9px; height: 9px; }
+
+#shop-modal.lol-shop-v81 .ls-discount-dot {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ls-teal);
+  border: 1px solid #e6fffd;
+  box-shadow: 0 0 7px var(--ls-teal);
+  pointer-events: none;
+}
+
+#shop-modal.lol-shop-v81 .ls-tile-cost {
+  min-width: 40px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #060c14;
+  border: 1px solid rgba(200, 155, 60, 0.24);
+  font-family: var(--ls-font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--ls-ivory);
+  white-space: nowrap;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+#shop-modal.lol-shop-v81 .ls-tile.is-affordable .ls-tile-cost {
+  color: #ffe28c;
+  background: #0d1620;
+  border-color: rgba(240, 211, 132, 0.56);
+}
+#shop-modal.lol-shop-v81 .ls-tile-cost.discounted {
+  color: #78fcf0;
+  background: #061b21;
+  border-color: rgba(10, 200, 185, 0.54);
+}
+#shop-modal.lol-shop-v81 .ls-tile.is-unaffordable .ls-tile-cost {
+  color: #7c8c9c;
+  background: #060b11;
+  border-color: rgba(74, 88, 104, 0.28);
+}
+#shop-modal.lol-shop-v81 .ls-tile.is-owned .ls-tile-cost {
+  color: var(--ls-emerald);
+  background: #061913;
+  border-color: rgba(46, 229, 157, 0.52);
+}
+
+/* Item fallback glyph */
+#shop-modal.lol-shop-v81 .ls-img-fb {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #1d3147, #09121d);
+  color: var(--ls-gold-hi);
+  font-family: var(--ls-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* --- RECOMMENDED TAB: Full-Width Champion Banner + 3 Polished Cards --- */
+#shop-modal.lol-shop-v81 .ls-rec-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: 100%;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  background:
+    radial-gradient(ellipse 40% 130% at 0% 50%, rgba(10, 200, 185, 0.14), transparent 72%),
+    linear-gradient(90deg, rgba(16, 32, 48, 0.94), rgba(10, 19, 30, 0.84));
+  border: 1px solid rgba(200, 155, 60, 0.34);
+  border-left: 3px solid var(--ls-teal);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(242, 234, 216, 0.08);
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-champ {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-port {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ls-gold-hi);
+  box-shadow: 0 0 10px rgba(200, 155, 60, 0.30);
+  background: #060b12;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-cname {
+  font-family: var(--ls-font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--ls-ivory);
+  white-space: nowrap;
+}
+#shop-modal.lol-shop-v81 .ls-rec-crole {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+  font-size: 0.61rem;
+  color: #88c2df;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#shop-modal.lol-shop-v81 .ls-rec-arch-pill {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(10, 200, 185, 0.14);
+  border: 1px solid rgba(10, 200, 185, 0.45);
+  color: var(--ls-teal-hi);
+  font-size: 0.50rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-tip {
+  font-size: 0.61rem;
+  color: #a1b0c0;
+  text-align: right;
+  line-height: 1.3;
+}
+#shop-modal.lol-shop-v81 .ls-rec-tip b { color: var(--ls-gold-hi); }
+
+#shop-modal.lol-shop-v81 .ls-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: linear-gradient(180deg, rgba(16, 28, 42, 0.94) 0%, rgba(9, 16, 26, 0.97) 100%);
+  border: 1px solid rgba(200, 155, 60, 0.30);
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(242, 234, 216, 0.07);
+}
+#shop-modal.lol-shop-v81 .ls-rec-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ls-gold), transparent);
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-starter::before {
+  background: linear-gradient(90deg, transparent, var(--ls-emerald), transparent);
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-core::before {
+  background: linear-gradient(90deg, transparent, var(--ls-gold-hi), transparent);
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-sit::before {
+  background: linear-gradient(90deg, transparent, var(--ls-teal), transparent);
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-card-hdr {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 11px 8px;
+  border-bottom: 1px solid rgba(200, 155, 60, 0.28);
+  box-shadow: 0 1px 0 rgba(4, 8, 14, 0.86);
+  background: linear-gradient(180deg, rgba(200, 155, 60, 0.11), rgba(10, 18, 28, 0.15));
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-starter .ls-rec-card-hdr {
+  border-bottom-color: rgba(46, 229, 157, 0.26);
+  background: linear-gradient(180deg, rgba(46, 229, 157, 0.08), rgba(10, 18, 28, 0.14));
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-core .ls-rec-card-hdr {
+  border-bottom-color: rgba(240, 211, 132, 0.32);
+  background: linear-gradient(180deg, rgba(240, 211, 132, 0.10), rgba(10, 18, 28, 0.14));
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-sit .ls-rec-card-hdr {
+  border-bottom-color: rgba(10, 200, 185, 0.28);
+  background: linear-gradient(180deg, rgba(10, 200, 185, 0.09), rgba(10, 18, 28, 0.14));
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ls-font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ls-gold-hi);
+  text-transform: uppercase;
+}
+#shop-modal.lol-shop-v81 .ls-rec-card-title::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  background: var(--ls-gold-hi);
+  transform: rotate(45deg);
+  box-shadow: 0 0 5px rgba(240, 211, 132, 0.52);
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-starter .ls-rec-card-title { color: #8df5c9; }
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-starter .ls-rec-card-title::before { background: #3ef0a6; box-shadow: 0 0 5px rgba(46, 229, 157, 0.60); }
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-core .ls-rec-card-title { color: #ffe28c; }
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-core .ls-rec-card-title::before { background: #f5cd63; box-shadow: 0 0 6px rgba(240, 211, 132, 0.62); }
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-sit .ls-rec-card-title { color: #80faf0; }
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-sit .ls-rec-card-title::before { background: #1de0cf; box-shadow: 0 0 5px rgba(10, 200, 185, 0.60); }
+
+#shop-modal.lol-shop-v81 .ls-rec-card-sub {
+  margin-top: 2px;
+  font-size: 0.57rem;
+  color: #8c9daf;
+}
+#shop-modal.lol-shop-v81 .ls-rec-card-cnt {
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: #060c14;
+  border: 1px solid rgba(200, 155, 60, 0.30);
+  font-family: var(--ls-font-mono);
+  font-size: 0.52rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #c8b692;
+  white-space: nowrap;
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-starter .ls-rec-card-cnt {
+  background: #061c14;
+  border-color: rgba(46, 229, 157, 0.48);
+  color: #8df5c9;
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-core .ls-rec-card-cnt {
+  background: #181207;
+  border-color: rgba(240, 211, 132, 0.56);
+  color: #ffe28c;
+}
+#shop-modal.lol-shop-v81 .ls-rec-card.accent-sit .ls-rec-card-cnt {
+  background: #061b20;
+  border-color: rgba(10, 200, 185, 0.48);
+  color: #80faf0;
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px;
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-item {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 7px;
+  background: rgba(6, 12, 20, 0.86);
+  border: 1px solid rgba(200, 155, 60, 0.18);
+  border-radius: 2px;
+  text-align: left;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.10s ease, box-shadow 0.12s ease;
+}
+#shop-modal.lol-shop-v81 .ls-rec-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 28%, rgba(240, 211, 132, 0.18) 50%, transparent 72%);
+  transform: translateX(-125%);
+  opacity: 0;
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.20s ease;
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-rec-item:hover {
+  background: linear-gradient(90deg, rgba(24, 40, 56, 0.96) 0%, rgba(14, 24, 36, 0.96) 100%);
+  border-color: rgba(240, 211, 132, 0.64);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 185, 0.18), 0 3px 10px rgba(0, 0, 0, 0.40);
+  transform: translateY(-1px);
+}
+#shop-modal.lol-shop-v81 .ls-rec-item:hover::after {
+  transform: translateX(130%);
+  opacity: 1;
+}
+#shop-modal.lol-shop-v81 .ls-rec-item:active {
+  transform: translateY(0) scale(0.985);
+}
+#shop-modal.lol-shop-v81 .ls-rec-item.is-affordable:not(.is-owned) {
+  border-color: rgba(240, 211, 132, 0.42);
+  background: linear-gradient(90deg, rgba(200, 155, 60, 0.09) 0%, rgba(7, 13, 22, 0.86) 55%);
+  box-shadow: inset 2px 0 0 rgba(240, 211, 132, 0.82), 0 0 10px rgba(200, 155, 60, 0.10);
+}
+#shop-modal.lol-shop-v81 .ls-rec-item.is-forgeable {
+  border-color: rgba(10, 200, 185, 0.56);
+  background: linear-gradient(90deg, rgba(10, 200, 185, 0.13) 0%, rgba(7, 13, 22, 0.86) 58%);
+  box-shadow: inset 2px 0 0 var(--ls-teal), 0 0 12px rgba(10, 200, 185, 0.16);
+}
+#shop-modal.lol-shop-v81 .ls-rec-item.is-selected {
+  background: linear-gradient(90deg, rgba(10, 200, 185, 0.22) 0%, rgba(8, 22, 34, 0.95) 66%);
+  border-color: #64f6ea;
+  box-shadow:
+    inset 3px 0 0 #6dfcf0,
+    inset 0 1px 0 rgba(205, 255, 251, 0.24),
+    0 0 14px rgba(10, 200, 185, 0.28);
+}
+#shop-modal.lol-shop-v81 .ls-rec-item.is-selected .ls-rec-item-ico {
+  border-color: #a9fff7 !important;
+  box-shadow: 0 0 9px rgba(10, 200, 185, 0.56);
+}
+#shop-modal.lol-shop-v81 .ls-rec-item.just-bought { animation: lolShopV81BuyFlash 0.50s ease-out; }
+#shop-modal.lol-shop-v81 .ls-rec-item.is-unaffordable .ls-rec-item-ico img { filter: saturate(0.55) brightness(0.72); }
+
+#shop-modal.lol-shop-v81 .ls-rec-item-ico {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1.5px solid #6b7683;
+  border-radius: 2px;
+  background: #050a11;
+  overflow: hidden;
+}
+#shop-modal.lol-shop-v81 .ls-rec-item-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+#shop-modal.lol-shop-v81 .ls-rec-item-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-item-name {
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--ls-ivory);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#shop-modal.lol-shop-v81 .ls-rec-item-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 4px;
+  font-size: 0.49rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  background: rgba(10, 200, 185, 0.14);
+  border: 1px solid rgba(10, 200, 185, 0.36);
+  color: #74f8ec;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#shop-modal.lol-shop-v81 .ls-rec-item-tag.gold  { background: rgba(200, 155, 60, 0.15); border-color: rgba(240, 211, 132, 0.40); color: #f5d887; }
+#shop-modal.lol-shop-v81 .ls-rec-item-tag.green { background: rgba(46, 229, 157, 0.13); border-color: rgba(46, 229, 157, 0.38); color: #7af2c2; }
+#shop-modal.lol-shop-v81 .ls-rec-item-tag.red   { background: rgba(240, 101, 101, 0.14); border-color: rgba(240, 101, 101, 0.40); color: #fca5a5; }
+#shop-modal.lol-shop-v81 .ls-rec-item-tag.buy   { background: rgba(240, 211, 132, 0.22); border-color: rgba(240, 211, 132, 0.65); color: #fff6dc; }
+
+#shop-modal.lol-shop-v81 .ls-rec-item-cost {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+  padding: 2px 5px;
+  border-radius: 2px;
+  background: #060c14;
+  border: 1px solid rgba(200, 155, 60, 0.24);
+  font-family: var(--ls-font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffe28c;
+}
+#shop-modal.lol-shop-v81 .ls-rec-item.is-affordable:not(.is-owned) .ls-rec-item-cost {
+  border-color: rgba(240, 211, 132, 0.54);
+  color: #ffe79a;
+}
+#shop-modal.lol-shop-v81 .ls-rec-item.is-unaffordable .ls-rec-item-cost {
+  background: #060b11;
+  border-color: rgba(74, 88, 104, 0.28);
+  color: #7c8c9c;
+}
+#shop-modal.lol-shop-v81 .ls-rec-item.is-owned .ls-rec-item-cost {
+  background: #061913;
+  border-color: rgba(46, 229, 157, 0.52);
+  color: var(--ls-emerald);
+}
+#shop-modal.lol-shop-v81 .ls-strike { font-size: 0.54rem; color: #657280; text-decoration: line-through; }
+
+/* --- ITEM SETS TAB --- */
+#shop-modal.lol-shop-v81 .ls-sets-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+#shop-modal.lol-shop-v81 .ls-set-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(16, 28, 42, 0.92), rgba(8, 15, 24, 0.97));
+  border: 1px solid rgba(200, 155, 60, 0.28);
+  border-radius: 3px;
+  padding: 10px 12px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(242, 234, 216, 0.06);
+}
+#shop-modal.lol-shop-v81 .ls-set-card.is-match {
+  border-color: rgba(10, 200, 185, 0.58);
+  box-shadow: inset 3px 0 0 var(--ls-teal), 0 0 16px rgba(10, 200, 185, 0.10);
+}
+
+#shop-modal.lol-shop-v81 .ls-set-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+#shop-modal.lol-shop-v81 .ls-set-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#shop-modal.lol-shop-v81 .ls-set-ico-well {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: rgba(6, 12, 20, 0.88);
+  border: 1px solid rgba(200, 155, 60, 0.36);
+  color: var(--ls-gold-hi);
+}
+#shop-modal.lol-shop-v81 .ls-set-card.is-match .ls-set-ico-well {
+  border-color: var(--ls-teal);
+  color: var(--ls-teal-hi);
+}
+#shop-modal.lol-shop-v81 .ls-set-ico-well svg { width: 15px; height: 15px; }
+
+#shop-modal.lol-shop-v81 .ls-set-title {
+  font-family: var(--ls-font-display);
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  color: var(--ls-ivory);
+}
+#shop-modal.lol-shop-v81 .ls-set-sub { font-size: 0.60rem; color: #8495a6; }
+
+#shop-modal.lol-shop-v81 .ls-set-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#shop-modal.lol-shop-v81 .ls-set-progress-lbl {
+  font-family: var(--ls-font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: #8ca0b4;
+  white-space: nowrap;
+}
+#shop-modal.lol-shop-v81 .ls-set-progress-lbl.has-owned { color: var(--ls-emerald); }
+
+#shop-modal.lol-shop-v81 .ls-set-badge {
+  padding: 2px 6px;
+  font-size: 0.51rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  border-radius: 2px;
+  background: rgba(10, 200, 185, 0.16);
+  border: 1px solid rgba(10, 200, 185, 0.58);
+  color: #82fcf1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#shop-modal.lol-shop-v81 .ls-set-bar {
+  height: 2px;
+  width: 100%;
+  margin-bottom: 9px;
+  background: rgba(200, 155, 60, 0.14);
+  overflow: hidden;
+  border-radius: 1px;
+}
+#shop-modal.lol-shop-v81 .ls-set-bar-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--ls-teal), var(--ls-emerald));
+  transition: transform 0.25s ease-out;
+}
+
+/* Bottom Footer Strip under Center Grid with crisp corner Hextech filigree rivets */
+#shop-modal.lol-shop-v81 .ls-grid-footer {
+  position: relative;
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, #0b1420 0%, #060c14 100%);
+  border-top: 1px solid rgba(200, 155, 60, 0.38);
+  box-shadow: inset 0 1px 0 rgba(240, 211, 132, 0.18), inset 0 -1px 0 rgba(10, 200, 185, 0.08);
+}
+#shop-modal.lol-shop-v81 .ls-grid-footer::before,
+#shop-modal.lol-shop-v81 .ls-grid-footer::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  width: 5px;
+  height: 5px;
+  background: radial-gradient(circle at 32% 32%, #fff3c4, #c89b3c 60%, #5b3f10 100%);
+  border: 1px solid #060c14;
+  transform: rotate(45deg);
+  pointer-events: none;
+  z-index: 7;
+}
+#shop-modal.lol-shop-v81 .ls-grid-footer::before { left: 6px; }
+#shop-modal.lol-shop-v81 .ls-grid-footer::after  { right: 6px; }
+
+#shop-modal.lol-shop-v81 .ls-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#shop-modal.lol-shop-v81 .ls-undo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 2px;
+  border: 1px solid rgba(120, 138, 156, 0.34);
+  background: rgba(14, 22, 32, 0.78);
+  color: #6b7c8e;
+  font-size: 0.59rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: not-allowed;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+#shop-modal.lol-shop-v81 .ls-undo-btn.is-ready {
+  border-color: rgba(96, 205, 255, 0.58);
+  background: linear-gradient(180deg, rgba(16, 48, 68, 0.94), rgba(10, 28, 42, 0.96));
+  color: #bfeaff;
+  cursor: pointer;
+}
+#shop-modal.lol-shop-v81 .ls-undo-btn.is-ready:hover {
+  border-color: #9ae4ff;
+  background: linear-gradient(180deg, rgba(22, 64, 88, 0.96), rgba(12, 36, 54, 0.98));
+}
+#shop-modal.lol-shop-v81 .ls-undo-btn svg { width: 12px; height: 12px; }
+
+#shop-modal.lol-shop-v81 .ls-quickbuy-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, #175c68 0%, #0d3640 58%, #08232b 100%);
+  border: 1px solid #19d6c6;
+  border-radius: 2px;
+  color: #f3fffe;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+  box-shadow: inset 0 1px 0 rgba(190, 255, 250, 0.34), 0 2px 8px rgba(0, 0, 0, 0.48);
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 296px;
+  text-overflow: ellipsis;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.10s ease;
+}
+#shop-modal.lol-shop-v81 .ls-quickbuy-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.28) 50%, transparent 72%);
+  transform: translateX(-120%);
+  transition: transform 0.42s ease;
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-quickbuy-btn:hover {
+  border-color: #a6fff8;
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(220, 255, 252, 0.50), 0 0 14px rgba(10, 200, 185, 0.48), 0 3px 10px rgba(0, 0, 0, 0.54);
+}
+#shop-modal.lol-shop-v81 .ls-quickbuy-btn:active { transform: translateY(0); }
+#shop-modal.lol-shop-v81 .ls-quickbuy-btn:hover::after { transform: translateX(130%); }
+#shop-modal.lol-shop-v81 .ls-quickbuy-btn.hidden { display: none; }
+
+#shop-modal.lol-shop-v81 .ls-feedback-pill {
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-family: var(--ls-font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-feedback-pill.show {
+  animation: lolShopV81ToastPop 1.65s ease-out forwards;
+}
+#shop-modal.lol-shop-v81 .ls-feedback-pill.kind-buy {
+  background: rgba(10, 56, 44, 0.92);
+  border: 1px solid var(--ls-emerald);
+  color: #9af8d2;
+}
+#shop-modal.lol-shop-v81 .ls-feedback-pill.kind-sell {
+  background: rgba(62, 42, 12, 0.92);
+  border: 1px solid var(--ls-gold-hi);
+  color: #fce29f;
+}
+#shop-modal.lol-shop-v81 .ls-feedback-pill.kind-undo {
+  background: rgba(12, 44, 64, 0.92);
+  border: 1px solid #67cdfa;
+  color: #c2edff;
+}
+#shop-modal.lol-shop-v81 .ls-feedback-pill.kind-deny {
+  background: rgba(58, 18, 22, 0.92);
+  border: 1px solid var(--ls-danger);
+  color: #fca5a5;
+}
+
+#shop-modal.lol-shop-v81 .ls-footer-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.58rem;
+  color: #7c8d9e;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+#shop-modal.lol-shop-v81 .ls-footer-hint b { color: #b8c6d4; font-weight: 700; }
+
+/* Subtle Hextech keycap hint badges (B / Esc) */
+#shop-modal.lol-shop-v81 .ls-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #132233 0%, #08111b 100%);
+  border: 1px solid rgba(200, 155, 60, 0.46);
+  border-bottom: 2px solid rgba(120, 90, 40, 0.85);
+  color: #f4d88c;
+  font-family: var(--ls-font-mono);
+  font-size: 0.50rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  box-shadow: inset 0 1px 0 rgba(242, 234, 216, 0.14);
+  vertical-align: middle;
+}
+#shop-modal.lol-shop-v81 .ls-brand-kbd {
+  margin-left: 2px;
+  opacity: 0.86;
+}
+
+#shop-modal.lol-shop-v81 .ls-footer-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--ls-font-mono);
+  font-size: 0.80rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f6dc8d;
+  text-shadow: 0 0 8px rgba(240, 211, 132, 0.24);
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   3. RIGHT-HAND INTERACTIVE VISUAL BUILD-TREE INSPECTOR
+   ============================================================================ */
+#shop-modal.lol-shop-v81 .ls-inspector {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 96% 56% at 50% 34%, rgba(12, 122, 138, 0.28) 0%, rgba(10, 24, 38, 0.16) 54%, rgba(6, 12, 20, 0.97) 100%),
+    linear-gradient(180deg, #0b1826 0%, #060d16 100%);
+}
+#shop-modal.lol-shop-v81 .ls-inspector::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(10, 200, 185, 0.48), rgba(240, 211, 132, 0.56), rgba(200, 155, 60, 0.12));
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Top BUILDS INTO bar + CLOSE button */
+#shop-modal.lol-shop-v81 .ls-into-bar {
+  flex: 0 0 auto;
+  padding: 9px 11px 9px;
+  border-bottom: 1px solid rgba(200, 155, 60, 0.20);
+  background: rgba(6, 13, 21, 0.62);
+}
+
+#shop-modal.lol-shop-v81 .ls-into-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+#shop-modal.lol-shop-v81 .ls-into-lbl {
+  font-family: var(--ls-font-display);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #dfd2b8;
+  text-transform: uppercase;
+}
+
+#shop-modal.lol-shop-v81 .ls-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  background: rgba(12, 22, 34, 0.90);
+  border: 1px solid rgba(200, 155, 60, 0.36);
+  border-radius: 2px;
+  color: #cfd8e3;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+#shop-modal.lol-shop-v81 .ls-close-btn:hover {
+  color: #ffffff;
+  border-color: var(--ls-gold-hi);
+  background: rgba(190, 56, 56, 0.42);
+}
+
+#shop-modal.lol-shop-v81 .ls-into-slots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 1px;
+}
+
+#shop-modal.lol-shop-v81 .ls-into-slot {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 2px;
+  background: rgba(5, 10, 16, 0.78);
+  border: 1px solid rgba(140, 104, 44, 0.44);
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+#shop-modal.lol-shop-v81 .ls-into-slot.is-empty {
+  border-color: rgba(200, 155, 60, 0.14);
+  background: rgba(4, 8, 13, 0.45);
+  cursor: default;
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-into-slot.is-affordable {
+  box-shadow: 0 0 8px rgba(240, 211, 132, 0.32);
+}
+#shop-modal.lol-shop-v81 .ls-into-slot:not(.is-empty):hover {
+  border-color: var(--ls-gold-hi);
+  transform: translateY(-1px);
+  box-shadow: 0 0 10px rgba(240, 211, 132, 0.46);
+}
+#shop-modal.lol-shop-v81 .ls-into-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+#shop-modal.lol-shop-v81 .ls-into-none {
+  font-size: 0.56rem;
+  color: #6d7f92;
+  letter-spacing: 0.05em;
+  margin-left: 5px;
+  white-space: nowrap;
+}
+
+/* Middle Visual Build Tree Stage with Dual-Stroke SVG Connector Overlay */
+#shop-modal.lol-shop-v81 .ls-tree-stage {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 168px;
+  padding: 13px 10px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#shop-modal.lol-shop-v81 .ls-tree-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#shop-modal.lol-shop-v81 .ls-tree-root-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#shop-modal.lol-shop-v81 .ls-subtree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+#shop-modal.lol-shop-v81 .ls-subtree-children {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+}
+#shop-modal.lol-shop-v81 .ls-subtree-children.depth-1 { gap: 18px; }
+#shop-modal.lol-shop-v81 .ls-subtree-children.depth-2 { gap: 7px; }
+
+#shop-modal.lol-shop-v81 .ls-tree-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  min-width: 44px;
+}
+
+#shop-modal.lol-shop-v81 .ls-tree-node-box {
+  position: relative;
+  border-radius: 2px;
+  background: #060c14;
+  border: 1.5px solid var(--ls-slate);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.62);
+  transition: border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+#shop-modal.lol-shop-v81 .ls-tree-node.is-root .ls-tree-node-box {
+  width: 54px;
+  height: 54px;
+  border-width: 2px;
+  border-color: #82efe8;
+  box-shadow: 0 0 20px rgba(10, 200, 185, 0.44), inset 0 0 10px rgba(10, 200, 185, 0.18), 0 5px 16px rgba(0, 0, 0, 0.72);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.depth-1 .ls-tree-node-box { width: 40px; height: 40px; }
+#shop-modal.lol-shop-v81 .ls-tree-node.depth-2 .ls-tree-node-box { width: 32px; height: 32px; }
+
+/* Distinct Tree Node Rarity Borders (starter / epic / mythic / legend) + State Rings */
+#shop-modal.lol-shop-v81 .ls-tree-node .ls-tree-node-box.ls-tier-starter {
+  border-color: #6ec96e !important;
+  box-shadow: inset 0 0 8px rgba(110, 201, 110, 0.22), 0 3px 10px rgba(0, 0, 0, 0.58);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node .ls-tree-node-box.ls-tier-epic {
+  border-color: #b882eb !important;
+  box-shadow: inset 0 0 9px rgba(184, 130, 235, 0.26), 0 0 8px rgba(166, 114, 214, 0.28), 0 3px 10px rgba(0, 0, 0, 0.60);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node .ls-tree-node-box.ls-tier-mythic {
+  border-color: #f7ce5c !important;
+  box-shadow: inset 0 0 10px rgba(247, 206, 92, 0.28), 0 0 12px rgba(240, 200, 88, 0.42), 0 4px 14px rgba(0, 0, 0, 0.68);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node .ls-tree-node-box.ls-tier-legend {
+  border-color: #e0aa42 !important;
+  box-shadow: inset 0 0 9px rgba(224, 170, 66, 0.22), 0 0 8px rgba(214, 164, 66, 0.28), 0 3px 10px rgba(0, 0, 0, 0.62);
+}
+
+/* State Rings preserve rarity border identity while signaling OWNED / AFFORDABLE / LOCKED */
+#shop-modal.lol-shop-v81 .ls-tree-node.is-owned .ls-tree-node-box {
+  outline: 1.5px solid var(--ls-emerald);
+  outline-offset: 1px;
+  box-shadow: 0 0 14px rgba(46, 229, 157, 0.48), inset 0 0 8px rgba(46, 229, 157, 0.22);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-affordable:not(.is-owned) .ls-tree-node-box {
+  outline: 1.5px solid var(--ls-gold-hi);
+  outline-offset: 1px;
+  box-shadow: 0 0 13px rgba(240, 211, 132, 0.42), inset 0 0 7px rgba(240, 211, 132, 0.16);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-locked .ls-tree-node-box {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.60);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-locked .ls-tree-node-box img {
+  filter: saturate(0.48) brightness(0.68);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-fulfilled .ls-tree-node-box {
+  opacity: 0.46;
+  outline: 1px solid rgba(46, 229, 157, 0.36);
+  outline-offset: 1px;
+}
+
+#shop-modal.lol-shop-v81 .ls-tree-node:hover {
+  z-index: 4;
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-branch-hl .ls-tree-node-box {
+  border-color: #7ffbf0 !important;
+  box-shadow: 0 0 0 1px rgba(127, 251, 240, 0.35), 0 0 12px rgba(10, 200, 185, 0.46);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-branch-hl .ls-tree-price {
+  border-color: rgba(127, 251, 240, 0.68);
+  color: #e6fffd;
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-branch-dim {
+  opacity: 0.56;
+  transition: opacity 0.12s ease;
+}
+#shop-modal.lol-shop-v81 .ls-tree-node:hover .ls-tree-node-box {
+  transform: translateY(-2px);
+  border-color: #fff2be !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 242, 190, 0.36),
+    0 0 16px rgba(240, 211, 132, 0.62),
+    0 6px 14px rgba(0, 0, 0, 0.65);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node:hover .ls-tree-price {
+  border-color: rgba(255, 242, 190, 0.72);
+  color: #fff6dc;
+}
+
+#shop-modal.lol-shop-v81 .ls-tree-node-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+#shop-modal.lol-shop-v81 .ls-tree-check {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 30, 22, 0.56);
+  color: #7effc6;
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-tree-check svg { width: 18px; height: 18px; }
+
+#shop-modal.lol-shop-v81 .ls-tree-lock {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 12px;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1px;
+  background: rgba(8, 13, 20, 0.92);
+  border: 1px solid #6b7b8c;
+  color: #cbd5e1;
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-tree-lock svg { width: 8px; height: 8px; }
+
+#shop-modal.lol-shop-v81 .ls-tree-price {
+  position: relative;
+  z-index: 3;
+  min-width: 38px;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #060c14;
+  border: 1px solid rgba(200, 155, 60, 0.34);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.72);
+  font-family: var(--ls-font-mono);
+  font-size: 0.61rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-align: center;
+  color: #a4b4c6;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-root .ls-tree-price {
+  font-size: 0.72rem;
+  color: #ffe28c;
+  background: #0c141f;
+  border-color: rgba(240, 211, 132, 0.66);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.78), 0 0 9px rgba(240, 211, 132, 0.24);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-owned .ls-tree-price {
+  color: var(--ls-emerald);
+  background: #061a13;
+  border-color: rgba(46, 229, 157, 0.62);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-affordable:not(.is-owned) .ls-tree-price {
+  color: #ffe28c;
+  background: #0d1620;
+  border-color: rgba(240, 211, 132, 0.58);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-locked .ls-tree-price {
+  color: #7c8c9c;
+  background: #060b11;
+  border-color: rgba(84, 102, 120, 0.36);
+}
+#shop-modal.lol-shop-v81 .ls-tree-node.is-fulfilled .ls-tree-price {
+  color: #65867f;
+  background: #060d12;
+  border-color: rgba(72, 108, 102, 0.30);
+}
+
+/* Highlighted Combine-Cost Pill */
+#shop-modal.lol-shop-v81 .ls-tree-sublabel {
+  margin-top: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(16, 48, 54, 0.92), rgba(8, 28, 34, 0.94));
+  border: 1px solid rgba(10, 200, 185, 0.56);
+  box-shadow: 0 0 12px rgba(10, 200, 185, 0.22);
+  color: #8bfcf2;
+  font-family: var(--ls-font-mono);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#shop-modal.lol-shop-v81 .ls-tree-sublabel.is-forge-ready {
+  border-color: var(--ls-gold-hi);
+  background: linear-gradient(180deg, rgba(84, 62, 18, 0.92), rgba(42, 30, 10, 0.94));
+  color: #fff2be;
+  box-shadow: 0 0 14px rgba(240, 211, 132, 0.30);
+}
+#shop-modal.lol-shop-v81 .ls-tree-sublabel.base {
+  background: rgba(16, 26, 38, 0.72);
+  border-color: rgba(200, 155, 60, 0.24);
+  box-shadow: none;
+  color: #a99b80;
+}
+
+/* Primary Purchase CTA button with GPU-friendly sheen sweep */
+#shop-modal.lol-shop-v81 .ls-cta-wrap { flex: 0 0 auto; padding: 0 12px 9px; }
+
+#shop-modal.lol-shop-v81 .ls-cta-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 2px;
+  border: 1px solid #1de0cf;
+  background: linear-gradient(180deg, #13525e 0%, #092c36 55%, #061c24 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(200, 255, 250, 0.40),
+    inset 0 -1px 0 rgba(10, 200, 185, 0.28),
+    0 5px 18px rgba(0, 0, 0, 0.58);
+  color: #f0fffd;
+  font-family: var(--ls-font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+  text-transform: uppercase;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.10s ease;
+}
+
+#shop-modal.lol-shop-v81 .ls-cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.24) 50%, transparent 72%);
+  transform: translateX(-120%);
+  transition: transform 0.52s ease;
+  pointer-events: none;
+}
+
+#shop-modal.lol-shop-v81 .ls-cta-btn:hover:not(.is-disabled) {
+  border-color: #b4fff9;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(230, 255, 252, 0.54),
+    0 0 18px rgba(10, 200, 185, 0.48),
+    0 6px 20px rgba(0, 0, 0, 0.60);
+}
+#shop-modal.lol-shop-v81 .ls-cta-btn:hover:not(.is-disabled)::after { transform: translateX(130%); }
+#shop-modal.lol-shop-v81 .ls-cta-btn:active:not(.is-disabled) { transform: translateY(0); }
+
+#shop-modal.lol-shop-v81 .ls-cta-btn.is-forge {
+  border-color: #f3d277;
+  background: linear-gradient(180deg, #6e4d16 0%, #3e2a0b 55%, #231706 100%);
+  color: #fff6d8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 185, 0.50),
+    0 0 16px rgba(240, 211, 132, 0.34),
+    0 5px 18px rgba(0, 0, 0, 0.56);
+}
+#shop-modal.lol-shop-v81 .ls-cta-btn.is-forge:hover:not(.is-disabled) {
+  border-color: #fff0b8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 220, 0.62),
+    0 0 20px rgba(240, 211, 132, 0.50),
+    0 6px 20px rgba(0, 0, 0, 0.60);
+}
+
+#shop-modal.lol-shop-v81 .ls-cta-btn.is-owned-extra {
+  border-color: #3ef0a6;
+  background: linear-gradient(180deg, #0d4531 0%, #07281c 60%, #051b13 100%);
+  color: #d4ffed;
+  box-shadow:
+    inset 0 1px 0 rgba(160, 255, 216, 0.36),
+    0 0 12px rgba(46, 229, 157, 0.22),
+    0 4px 16px rgba(0, 0, 0, 0.52);
+}
+
+#shop-modal.lol-shop-v81 .ls-cta-btn.is-disabled {
+  border-color: rgba(84, 102, 122, 0.52);
+  background: linear-gradient(180deg, #131c27 0%, #0c121a 100%);
+  color: #95a5b6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  cursor: not-allowed;
+}
+
+#shop-modal.lol-shop-v81 .ls-cta-btn.is-disabled.is-owned-locked {
+  border-color: rgba(46, 229, 157, 0.56);
+  background: linear-gradient(180deg, #0a2d21 0%, #061b14 100%);
+  color: #82f4c8;
+  box-shadow: inset 0 1px 0 rgba(120, 250, 198, 0.16);
+}
+
+#shop-modal.lol-shop-v81 .ls-cta-btn.just-bought { animation: lolShopV81BuyFlash 0.52s ease-out; }
+#shop-modal.lol-shop-v81 .ls-cta-btn.buy-denied  { animation: lolShopV81DenyShake 0.28s ease-in-out; }
+
+/* Item Detail Card */
+#shop-modal.lol-shop-v81 .ls-item-detail {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 12px 10px;
+  border-top: 1px solid rgba(200, 155, 60, 0.18);
+}
+
+#shop-modal.lol-shop-v81 .ls-detail-hdr {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 8px;
+  margin-bottom: 7px;
+}
+
+#shop-modal.lol-shop-v81 .ls-detail-ico {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 3px;
+  border: 1.5px solid #e8c97a;
+  background: linear-gradient(145deg, #1b2d40 0%, #060b12 60%, #121c28 100%);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(120, 90, 40, 0.72),
+    0 0 14px rgba(240, 211, 132, 0.24),
+    0 0 20px rgba(10, 200, 185, 0.14),
+    inset 0 1px 0 rgba(255, 248, 220, 0.34),
+    0 3px 10px rgba(0, 0, 0, 0.65);
+}
+#shop-modal.lol-shop-v81 .ls-detail-ico.ls-tier-starter {
+  border-color: #6ec96e;
+  box-shadow: 0 0 0 1px rgba(42, 92, 42, 0.78), 0 0 14px rgba(110, 201, 110, 0.26), inset 0 1px 0 rgba(220, 255, 220, 0.30), 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+#shop-modal.lol-shop-v81 .ls-detail-ico.ls-tier-boots {
+  border-color: #4cc2f0;
+  box-shadow: 0 0 0 1px rgba(32, 92, 124, 0.78), 0 0 14px rgba(76, 194, 240, 0.28), inset 0 1px 0 rgba(220, 246, 255, 0.30), 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+#shop-modal.lol-shop-v81 .ls-detail-ico.ls-tier-epic {
+  border-color: #b882eb;
+  box-shadow: 0 0 0 1px rgba(98, 56, 138, 0.78), 0 0 16px rgba(184, 130, 235, 0.30), inset 0 1px 0 rgba(242, 228, 255, 0.32), 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+#shop-modal.lol-shop-v81 .ls-detail-ico.ls-tier-mythic {
+  border-color: #ffe07d;
+  box-shadow: 0 0 0 1px rgba(154, 112, 24, 0.85), 0 0 18px rgba(247, 206, 92, 0.42), inset 0 1px 0 rgba(255, 250, 220, 0.45), 0 3px 10px rgba(0, 0, 0, 0.68);
+}
+#shop-modal.lol-shop-v81 .ls-detail-ico.ls-tier-legend {
+  border-color: #e6b44d;
+  box-shadow: 0 0 0 1px rgba(128, 90, 28, 0.80), 0 0 16px rgba(224, 170, 66, 0.30), inset 0 1px 0 rgba(255, 242, 200, 0.36), 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+#shop-modal.lol-shop-v81 .ls-detail-ico.ls-tier-consumable {
+  border-color: #db6969;
+  box-shadow: 0 0 0 1px rgba(118, 42, 42, 0.78), 0 0 14px rgba(219, 105, 105, 0.28), inset 0 1px 0 rgba(255, 224, 224, 0.28), 0 3px 10px rgba(0, 0, 0, 0.65);
+}
+#shop-modal.lol-shop-v81 .ls-detail-ico img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 1px; }
+
+#shop-modal.lol-shop-v81 .ls-detail-meta { min-width: 0; flex: 1 1 auto; }
+#shop-modal.lol-shop-v81 .ls-detail-name {
+  font-family: var(--ls-font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ls-ivory);
+  line-height: 1.15;
+}
+
+#shop-modal.lol-shop-v81 .ls-detail-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ls-gold);
+  text-transform: uppercase;
+}
+
+#shop-modal.lol-shop-v81 .ls-detail-cost-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--ls-font-mono);
+  font-size: 0.66rem;
+  color: #f6dc8d;
+}
+#shop-modal.lol-shop-v81 .ls-detail-cost-inline svg { width: 12px; height: 12px; }
+
+#shop-modal.lol-shop-v81 .ls-detail-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+
+#shop-modal.lol-shop-v81 .ls-stat-chip {
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-family: var(--ls-font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  background: #0c1724;
+  border: 1px solid rgba(130, 175, 210, 0.34);
+  border-left: 2px solid #86b3d4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.42);
+  color: #dde9f5;
+}
+#shop-modal.lol-shop-v81 .ls-stat-chip.dmg { background: #1a1308; border-color: rgba(240, 188, 80, 0.44); border-left-color: #f4c65d; color: #ffe296; }
+#shop-modal.lol-shop-v81 .ls-stat-chip.ap  { background: #081724; border-color: rgba(96, 198, 245, 0.44); border-left-color: #62cbff; color: #a6e5ff; }
+#shop-modal.lol-shop-v81 .ls-stat-chip.hp  { background: #061b14; border-color: rgba(46, 229, 157, 0.42); border-left-color: #3ef0a6; color: #8ef8ce; }
+#shop-modal.lol-shop-v81 .ls-stat-chip.rng { background: #061c20; border-color: rgba(10, 200, 185, 0.48); border-left-color: #26e5d6; color: #8cfef4; }
+
+#shop-modal.lol-shop-v81 .ls-detail-passive {
+  padding: 6px 8px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(14, 26, 40, 0.72), rgba(7, 14, 22, 0.78));
+  border: 1px solid rgba(200, 155, 60, 0.16);
+  border-left: 2px solid rgba(200, 155, 60, 0.50);
+  font-style: italic;
+  font-size: 0.69rem;
+  line-height: 1.50;
+  color: #cfd9e4;
+}
+#shop-modal.lol-shop-v81 .ls-detail-passive b {
+  font-style: normal;
+  color: #ffe28c;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+/* Equipped 6-Slot Inventory Bag Bar */
+#shop-modal.lol-shop-v81 .ls-bag-bar {
+  flex: 0 0 auto;
+  padding: 8px 12px 10px;
+  border-top: 1px solid rgba(200, 155, 60, 0.38);
+  background: linear-gradient(180deg, #070f19 0%, #040910 100%);
+  box-shadow: inset 0 1px 0 rgba(240, 211, 132, 0.16);
+}
+
+#shop-modal.lol-shop-v81 .ls-bag-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #baab90;
+}
+#shop-modal.lol-shop-v81 .ls-bag-hdr span:last-child { color: #7a8da0; letter-spacing: 0.04em; }
+
+#shop-modal.lol-shop-v81 .ls-bag-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+#shop-modal.lol-shop-v81 .ls-bag-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 2px;
+  background: radial-gradient(circle at 50% 35%, #0a1420 0%, #04080e 80%);
+  border: 1px solid rgba(200, 155, 60, 0.24);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.84), inset 0 0 0 1px rgba(200, 155, 60, 0.07);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  transition: border-color 0.12s ease, transform 0.10s ease, box-shadow 0.12s ease;
+}
+#shop-modal.lol-shop-v81 .ls-bag-slot:not(.filled)::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgba(200, 155, 60, 0.20);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-bag-slot.filled {
+  cursor: pointer;
+  border-color: rgba(200, 155, 60, 0.62);
+  box-shadow: inset 0 1px 0 rgba(242, 234, 216, 0.22), 0 2px 6px rgba(0, 0, 0, 0.62);
+}
+#shop-modal.lol-shop-v81 .ls-bag-slot.filled:hover {
+  border-color: var(--ls-danger);
+  box-shadow: 0 0 10px rgba(240, 101, 101, 0.38);
+  transform: translateY(-1px);
+}
+#shop-modal.lol-shop-v81 .ls-bag-slot.filled:hover::after {
+  content: '×';
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffb4b4;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-bag-slot.just-sold { animation: lolShopV81SellFlash 0.44s ease-out; }
+#shop-modal.lol-shop-v81 .ls-bag-slot.just-bought { animation: lolShopV81BuyFlash 0.48s ease-out; }
+#shop-modal.lol-shop-v81 .ls-bag-slot.just-undone { animation: lolShopV81UndoFlash 0.46s ease-out; }
+#shop-modal.lol-shop-v81 .ls-bag-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+#shop-modal.lol-shop-v81 .ls-bag-idx {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  min-width: 11px;
+  padding: 0 2px;
+  border-radius: 1px;
+  background: rgba(4, 8, 14, 0.78);
+  font-family: var(--ls-font-mono);
+  font-size: 0.47rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: rgba(242, 234, 216, 0.70);
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+/* Floating hover tooltip (clamped inside #shop-modal) */
+#shop-modal.lol-shop-v81 .ls-hover-tip {
+  position: absolute;
+  z-index: 60;
+  width: 242px;
+  padding: 9px 11px;
+  border-radius: 2px;
+  border: 1px solid var(--ls-gold-hi);
+  background: rgba(6, 12, 20, 0.97);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(120, 90, 40, 0.45), inset 0 1px 0 rgba(242, 234, 216, 0.14);
+  pointer-events: none;
+}
+#shop-modal.lol-shop-v81 .ls-hover-tip.hidden { display: none; }
+#shop-modal.lol-shop-v81 .ls-ht-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+#shop-modal.lol-shop-v81 .ls-ht-name { font-family: var(--ls-font-display); font-size: 0.72rem; font-weight: 700; color: var(--ls-ivory); }
+#shop-modal.lol-shop-v81 .ls-ht-cost { font-family: var(--ls-font-mono); font-size: 0.66rem; font-weight: 700; color: #f6dc8d; white-space: nowrap; }
+#shop-modal.lol-shop-v81 .ls-ht-cat { font-size: 0.52rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ls-gold); text-transform: uppercase; margin-bottom: 4px; }
+#shop-modal.lol-shop-v81 .ls-ht-stats { font-size: 0.61rem; font-weight: 700; color: #88defa; margin-bottom: 3px; }
+#shop-modal.lol-shop-v81 .ls-ht-passive { font-size: 0.60rem; line-height: 1.38; color: #bdc9d6; margin-bottom: 5px; }
+#shop-modal.lol-shop-v81 .ls-ht-hint { font-size: 0.52rem; color: #75879a; border-top: 1px solid rgba(200, 155, 60, 0.18); padding-top: 4px; }
+
+/* ============================================================================
+   4. RESPONSIVE COMPACT FIT (1280×720 / Narrow Laptops / Short Viewports)
+   ============================================================================ */
+@media (max-width: 980px) {
+  #shop-modal.lol-shop-v81 .ls-root { grid-template-columns: minmax(0, 1fr) 292px; }
+  #shop-modal.lol-shop-v81 .ls-body-grid { grid-template-columns: 118px minmax(0, 1fr); }
+  #shop-modal.lol-shop-v81 .ls-brand-title,
+  #shop-modal.lol-shop-v81 .ls-footer-hint { display: none; }
+  #shop-modal.lol-shop-v81 .ls-nav-tab { padding: 0 12px; font-size: 0.69rem; }
+  #shop-modal.lol-shop-v81 .ls-rec-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-height: 700px) {
+  #shop-modal.lol-shop-v81,
+  #shop-modal.shop-modal.lol-shop-v81 {
+    bottom: 158px !important;
+    height: calc(100vh - 208px) !important;
+    max-height: calc(100vh - 208px) !important;
+  }
+  #shop-modal.lol-shop-v81 .ls-tree-stage { min-height: 144px; padding: 9px 8px 6px; }
+  #shop-modal.lol-shop-v81 .ls-subtree { gap: 16px; }
+}

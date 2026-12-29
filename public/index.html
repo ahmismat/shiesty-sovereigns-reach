@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHIESTY — Sovereign's Reach</title>
+  <meta name="description" content="SHIESTY — Sovereign's Reach: Breath-of-the-Wild stylized 3D parkour MOBA." />
+  <meta name="theme-color" content="#0b121c" />
+  <meta property="og:title" content="SHIESTY — Sovereign's Reach" />
+  <meta property="og:description" content="2-lane stylized 3D parkour MOBA with destructible forests, Wayshrines, and 10 custom champions." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b121c' stroke='%23b8934a' stroke-width='3'/%3E%3Cg stroke='%23e0c17d' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M16 46L46 16M40 16h6v6' stroke-width='4.5'/%3E%3Cpath d='M48 46L18 16M24 16h-6v6' stroke-width='4.5'/%3E%3Cpath d='M15 39l10 10M49 39L39 49' stroke='%23b8934a' stroke-width='3.5'/%3E%3Cpath d='M13 51l6-6M51 51l-6-6' stroke='%23f4dfb0' stroke-width='3'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='3' fill='%23e0c17d'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=94" />
+  <link rel="stylesheet" href="hud2027.css?v=94" />
+  <link rel="stylesheet" href="shop2027.css?v=94" />
+</head>
+<body>
+  <div id="webgl-container" style="position:fixed;inset:0;z-index:1;"></div>
+  <canvas id="game" style="position:fixed;inset:0;z-index:2;pointer-events:auto;background:transparent;"></canvas>
+
+  <!-- 2027 AAA Open-Stage Champion Select Lobby -->
+  <div id="lobby" class="lobby-split lobby-2027">
+    <header class="lobby-topbar">
+      <div class="lobby-crest">
+        <div class="crest-emblem" id="lobby-crest-icon"></div>
+        <div>
+          <div class="osrs-title">SHIESTY</div>
+          <div class="osrs-subtitle">SOVEREIGN'S REACH &bull; 10 CHAMPIONS</div>
+        </div>
+      </div>
+
+      <div id="role-bar" class="role-bar role-bar-2 role-bar-top">
+        <button class="role-btn selected" data-role="top" type="button">
+          <span class="role-ico" id="role-ico-top"></span>
+          <span class="role-copy"><b>TOP 2v2</b><small>Open Jungle</small></span>
+        </button>
+        <button class="role-btn" data-role="bot" type="button">
+          <span class="role-ico" id="role-ico-bot"></span>
+          <span class="role-copy"><b>BOT 2v2</b><small>Open Jungle</small></span>
+        </button>
+      </div>
+
+      <div class="lobby-top-actions">
+        <span class="lobby-side-badge" title="Matches randomly assign you to Blue or Red Sanctuary">
+          <i class="lsb-dot blue"></i><i class="lsb-dot red"></i>
+          <b>RANDOM SIDE</b>
+        </span>
+        <button id="mp-lobby-btn" class="world-lore-btn mp-nav-btn" type="button"><i id="mp-nav-dot" class="mp-status-dot"></i>MULTIPLAYER</button>
+        <button id="account-btn" class="world-lore-btn acct-nav-btn" type="button">RANK &amp; PROFILE</button>
+        <button id="world-lore-btn" class="world-lore-btn" type="button">WORLD ATLAS</button>
+      </div>
+    </header>
+
+    <aside id="lobby-champ-detail" class="parchment-plaque lobby-inspector"></aside>
+
+    <footer id="lobby-dock" class="lobby-bottom-strip">
+      <div id="roster-grid" class="roster-grid roster-strip"></div>
+      <div class="lobby-play-col">
+        <button id="start-btn" class="start-btn lobby-play-btn" type="button">PLAY</button>
+        <div class="lobby-micro-hint">RMB Move &bull; SPACE Parkour &bull; QWER</div>
+      </div>
+    </footer>
+
+    <!-- Interactive Visual World Lore Atlas Modal -->
+    <div id="world-lore-modal" class="world-lore-modal hidden" role="dialog" aria-label="Sovereign's Reach World Atlas">
+      <div class="wl-card wl-atlas-card">
+        <div class="wl-hdr">
+          <div>
+            <div class="wl-title">SOVEREIGN'S REACH &mdash; VISUAL ATLAS</div>
+            <div class="wl-sub">Click any territory pin on the valley map or rival chip to explore the 10 champions</div>
+          </div>
+          <div class="wl-hdr-right">
+            <div id="wl-tabs" class="wl-tabs">
+              <button type="button" class="wl-tab active" data-wltab="atlas">VALLEY ATLAS</button>
+              <button type="button" class="wl-tab" data-wltab="factions">FACTIONS</button>
+              <button type="button" class="wl-tab" data-wltab="rivals">RIVALRY WEB</button>
+            </div>
+            <button id="world-lore-close-btn" class="shop-close-btn" type="button">&times;</button>
+          </div>
+        </div>
+        <div id="world-lore-body" class="wl-body"></div>
+      </div>
+    </div>
+
+    <!-- Option A Hybrid Multiplayer Room Modal (Authoritative WebSocket Rooms + Supabase Lobby Directory) -->
+    <div id="mp-modal" class="world-lore-modal hidden" role="dialog" aria-label="Multiplayer Lobby">
+      <div class="wl-card mp-card">
+        <div class="wl-hdr">
+          <div>
+            <div class="wl-title">ONLINE MULTIPLAYER &mdash; ROOMS</div>
+            <div class="wl-sub" id="mp-conn-status">Connecting to authoritative game server&hellip;</div>
+          </div>
+          <div class="wl-hdr-right">
+            <button id="mp-refresh-btn" class="mp-btn-ghost" type="button">REFRESH</button>
+            <button id="mp-close-btn" class="shop-close-btn" type="button">&times;</button>
+          </div>
+        </div>
+        <div class="mp-body">
+          <div class="mp-actions-row">
+            <button id="mp-create-btn" class="mp-btn-gold" type="button">CREATE ROOM</button>
+            <div class="mp-join-group">
+              <input id="mp-code-input" class="mp-input" type="text" maxlength="8" placeholder="ROOM CODE" autocomplete="off" />
+              <button id="mp-join-btn" class="mp-btn-teal" type="button">JOIN</button>
+            </div>
+          </div>
+          <div id="mp-error-line" class="mp-error hidden"></div>
+          <div id="mp-room-view" class="mp-room-view hidden">
+            <div class="mp-room-hdr">
+              <div><small>ROOM CODE</small><b id="mp-room-code">------</b></div>
+              <div class="mp-room-btns">
+                <button id="mp-copy-btn" class="mp-btn-ghost" type="button">COPY INVITE LINK</button>
+                <button id="mp-swap-team-btn" class="mp-btn-ghost" type="button">SWAP TEAM</button>
+                <button id="mp-ready-btn" class="mp-btn-teal" type="button">READY</button>
+                <button id="mp-leave-btn" class="mp-btn-ghost danger" type="button">LEAVE</button>
+              </div>
+            </div>
+            <div class="mp-rosters">
+              <div class="mp-team-col blue"><div class="mp-team-hdr">BLUE SANCTUARY (up to 4)</div><div id="mp-roster-blue"></div></div>
+              <div class="mp-team-col red"><div class="mp-team-hdr">RED SANCTUARY (up to 4)</div><div id="mp-roster-red"></div></div>
+            </div>
+            <div class="mp-launch-row">
+              <span id="mp-host-hint" class="mp-hint">Remaining slots auto-fill with Adaptive AI bots.</span>
+              <button id="mp-start-btn" class="mp-btn-gold hidden" type="button">LAUNCH MATCH</button>
+            </div>
+          </div>
+          <div id="mp-browse-view" class="mp-browse-view">
+            <div class="mp-section-hdr">OPEN ROOMS</div>
+            <div id="mp-rooms-list" class="mp-rooms-list"><div class="mp-empty">No open rooms yet &mdash; create one to invite friends!</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supabase Account, Stats & Global Leaderboard Modal -->
+    <div id="account-modal" class="world-lore-modal hidden" role="dialog" aria-label="Account and Leaderboard">
+      <div class="wl-card mp-card">
+        <div class="wl-hdr">
+          <div>
+            <div class="wl-title">WARDEN PROFILE &amp; LEADERBOARD</div>
+            <div class="wl-sub" id="acct-sub">Powered by Supabase Auth &amp; Postgres</div>
+          </div>
+          <div class="wl-hdr-right">
+            <button id="acct-close-btn" class="shop-close-btn" type="button">&times;</button>
+          </div>
+        </div>
+        <div class="mp-body acct-grid">
+          <div class="acct-panel">
+            <div class="mp-section-hdr">YOUR RANKED PROFILE</div>
+            <div id="acct-profile-card" class="acct-profile-card">
+              <div class="acct-medal-row">
+                <div class="acct-medal-badge" id="acct-medal-badge">III</div>
+                <div style="min-width:0;flex:1;">
+                  <div class="acct-stat-name" id="acct-display-name">Warden</div>
+                  <div class="acct-rank-label" id="acct-rank-label">BRONZE GUARDIAN III</div>
+                </div>
+              </div>
+              <div class="acct-mmr-bar"><i id="acct-mmr-fill"></i></div>
+              <div class="acct-stat-meta" id="acct-stats-line">1200 MMR &bull; Peak 1200 &bull; 0W / 0L &bull; Guest</div>
+              <div class="acct-stat-meta" id="acct-combat-line">KDA 0.00 &bull; 0 CS &bull; 0 MVPs</div>
+            </div>
+            <div class="acct-form-row">
+              <input id="acct-name-input" class="mp-input" type="text" maxlength="24" placeholder="Display Name" autocomplete="off" />
+              <button id="acct-save-name-btn" class="mp-btn-teal" type="button">SAVE</button>
+            </div>
+            <div id="acct-auth-box" class="acct-auth-box">
+              <div class="mp-section-hdr" style="margin-top:8px;">SAVE RANK &amp; FRIENDS ONLINE</div>
+              <input id="acct-email-input" class="mp-input" type="email" placeholder="you@example.com" autocomplete="email" />
+              <input id="acct-pass-input" class="mp-input" type="password" placeholder="Password (6+ chars)" autocomplete="current-password" />
+              <div class="acct-auth-btns">
+                <button id="acct-signin-btn" class="mp-btn-gold" type="button">SIGN IN</button>
+                <button id="acct-signup-btn" class="mp-btn-ghost" type="button">CREATE ACCOUNT</button>
+              </div>
+            </div>
+            <button id="acct-signout-btn" class="mp-btn-ghost danger hidden" style="margin-top:8px;width:100%;" type="button">SIGN OUT</button>
+            <div id="acct-msg" class="mp-hint" style="margin-top:6px;"></div>
+          </div>
+          <div class="acct-panel">
+            <div class="acct-right-tabs">
+              <button id="acct-tab-lb" class="acct-rtab active" type="button">LEADERBOARD</button>
+              <button id="acct-tab-friends" class="acct-rtab" type="button">FRIENDS</button>
+            </div>
+            <div id="acct-lb-pane">
+              <div class="mp-section-hdr">TOP WARDENS &bull; MMR</div>
+              <div id="acct-leaderboard" class="acct-lb"><div class="mp-empty">Loading leaderboard&hellip;</div></div>
+            </div>
+            <div id="acct-friends-pane" class="hidden">
+              <div class="acct-form-row" style="margin-bottom:8px;">
+                <input id="friend-add-input" class="mp-input" type="text" maxlength="24" placeholder="Friend Display Name" autocomplete="off" />
+                <button id="friend-add-btn" class="mp-btn-teal" type="button">ADD</button>
+              </div>
+              <div id="friend-msg" class="mp-hint" style="margin-bottom:6px;"></div>
+              <div id="acct-friends-list" class="acct-lb"><div class="mp-empty">No friends added yet.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD (Diablo-Inspired Obsidian-Iron & Burnished-Gold over 3D World) -->
+  <div id="hud" class="hidden">
+    <!-- Top-Center League WORLDS Broadcast Scoreboard Bar (NO Rally clutter!) -->
+    <div class="worlds-bar">
+      <div class="wb-side blue">
+        <span class="wb-team">BLUE</span>
+        <span class="wb-seals" id="wb-blue-seals" title="Base Seals Broken">0/2</span>
+        <b id="score-blue" class="wb-score">0</b>
+      </div>
+      <div class="wb-center">
+        <div id="match-timer" class="wb-clock">00:00</div>
+        <div id="boss-timer-text" class="wb-boss-mini">WYRM 04:00 &bull; LEV 10:00</div>
+      </div>
+      <div class="wb-side red">
+        <b id="score-red" class="wb-score">0</b>
+        <span class="wb-seals" id="wb-red-seals" title="Base Seals Broken">0/2</span>
+        <span class="wb-team">RED</span>
+      </div>
+    </div>
+
+    <!-- Top-Right Slim Esports Telemetry Strip (Kills/KDA Prominent, Accurate CS/m, Gold, LV, FPS) -->
+    <div class="hx-utility-strip">
+      <span class="hx-util-chip hx-kda-prominent" title="Kills / Deaths / Assists"><span id="ico-swords" class="hud-px-ico"></span><b id="kda-display">0/0/0</b></span>
+      <span class="hx-util-sep"></span>
+      <span class="hx-util-chip hud-cs" title="Creep Score & CS/min"><span id="ico-cs" class="hud-px-ico"></span><span id="cs-display">0 (0.0/m)</span></span>
+      <span class="hx-util-sep"></span>
+      <span class="hx-util-chip hud-gold"><span id="ico-coins" class="hud-px-ico"></span><span id="gold-display">500g</span></span>
+      <span class="hx-util-sep"></span>
+      <span id="lvl-display" class="hx-util-chip hud-lvl">LV 1</span>
+      <span id="royale-tracker" class="hx-util-chip hud-royale">K:0 &bull; 6/6</span>
+      <span id="mp-ping-chip" class="hx-util-chip mp-ping-chip hidden" title="Multiplayer Latency">MP &bull; --ms</span>
+      <span id="fps-display" class="hx-util-chip hud-fps">60 FPS</span>
+      <button id="guide-help-btn" class="hud-help-chip" type="button" title="Controls & Game Rules [?]">?</button>
+    </div>
+
+    <div id="objective-banner" class="objective-banner hidden" aria-hidden="true"></div>
+    <div id="side-spawn-toast" class="side-spawn-toast hidden" aria-live="polite"></div>
+
+    <!-- Live Role Guidance + Lane Wave-State & Stealth Status Pill -->
+    <div class="lane-status-dock">
+      <div id="role-guide-pill" class="role-guide-pill hidden" aria-live="polite">TOP LANE</div>
+      <div id="wave-state-pill" class="wave-state-pill hidden" aria-live="polite">
+        <span class="ws-dot"></span>
+        <span id="wave-state-label" class="ws-label">EVEN</span>
+        <span id="wave-state-count" class="ws-count">0v0</span>
+      </div>
+      <div id="stealth-pill" class="stealth-pill hidden" aria-live="polite">HIDDEN</div>
+    </div>
+
+    <!-- Sleek Animated League Kill Banner + Super Smash Bros-Style Ultimate Cut-In! -->
+    <div id="event-banner" class="hx-event-banner hidden" aria-live="polite">
+      <div class="smash-speedlines" aria-hidden="true"></div>
+      <div class="hx-eb-line left"></div>
+      <img id="event-banner-portrait" class="smash-portrait hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+      <div class="hx-eb-core">
+        <div id="event-banner-title" class="hx-eb-title">FIRST BLOOD</div>
+        <div id="event-banner-sub" class="hx-eb-sub">JB SLAIN FOE</div>
+      </div>
+      <div class="hx-eb-line right"></div>
+    </div>
+
+    <!-- Kill Feed & Persistent Match Log -->
+
+    <div id="kill-feed" class="kill-feed hidden" aria-label="Match Log">
+      <div class="kf-hdr">BATTLE LOG</div>
+      <div id="kill-feed-list" class="kf-list"></div>
+    </div>
+
+    <!-- Bottom-right secondary kill feed disabled (single clean top-right BATTLE LOG) -->
+    <div id="bottom-kill-feed" class="bottom-kill-feed hidden" aria-hidden="true" style="display:none"></div>
+
+    <!-- 2-Column Forgemaster Ironforge Armory Modal -->
+    <div id="shop-modal" class="shop-modal stone-panel hidden" role="dialog" aria-label="Ironforge Armory">
+      <div class="shop-modal-header">
+        <div class="shop-brand">
+          <div id="shop-brand-icon" class="shop-brand-svg"></div>
+          <div>
+            <div class="shop-modal-title">IRONFORGE ARMORY</div>
+            <div class="shop-modal-sub">Pick a <b>CORE</b> item up top &bull; Click any card to inspect or <b>click twice to buy!</b></div>
+          </div>
+        </div>
+        <div class="shop-header-right">
+          <div id="shop-slot-pill" class="shop-slot-pill">0 / 6</div>
+          <div class="shop-modal-gold-box">
+            <span id="shop-coin-icon" class="hud-px-ico"></span>
+            <span id="shop-modal-gold">0G</span>
+          </div>
+          <button id="shop-close-btn" class="shop-close-btn" type="button" title="Close Shop [Esc]">&times;</button>
+        </div>
+      </div>
+
+      <div class="shop-top-strips">
+        <div class="shop-toolbar-row">
+          <input id="shop-search" class="shop-search" type="search" placeholder="Search items (starter, tonic, boots, crit, armor, healing...)" autocomplete="off" />
+          <button id="shop-quick-buy" class="shop-quick-buy hidden" type="button">QUICK BUY</button>
+        </div>
+        <div id="shop-rec-strip" class="shop-rec-strip"></div>
+      </div>
+
+      <div class="shop-split-body shop-3col">
+        <nav id="shop-cat-bar" class="shop-cat-rail" aria-label="League Build Categories">
+          <button class="shop-cat-tab active" data-cat="all" type="button">ALL ITEMS</button>
+          <button class="shop-cat-tab" data-cat="AD" type="button">ATTACK (AD)</button>
+          <button class="shop-cat-tab tier-rng" data-cat="RANGE" type="button">RANGE &amp; REACH</button>
+          <button class="shop-cat-tab" data-cat="AP" type="button">ABILITY (AP)</button>
+          <button class="shop-cat-tab" data-cat="TANK_ALL" type="button">TANK &amp; DEFENSE</button>
+          <button class="shop-cat-tab" data-cat="HEALING" type="button">HEAL &amp; SUPPORT</button>
+          <button class="shop-cat-tab" data-cat="BOOTS" type="button">BOOTS</button>
+          <div class="shop-rail-sep"></div>
+          <button class="shop-cat-tab tier-hl" data-cat="EARLY" type="button">STARTERS &amp; TONICS</button>
+          <button class="shop-cat-tab" data-cat="PARTS" type="button">COMPONENTS</button>
+          <button class="shop-cat-tab" data-cat="COMPLETED" type="button">MYTHICS &amp; LEGENDS</button>
+        </nav>
+        <div id="shop-modal-grid" class="shop-modal-grid"></div>
+        <div id="shop-detail-pane" class="shop-detail-pane">
+          <div id="shop-inspector" class="shop-inspector-card"></div>
+          <div class="shop-bag-bar">
+            <div class="shop-bag-lbl">EQUIPPED BAG (Right-Click to Sell)</div>
+            <div id="shop-bag-slots" class="shop-bag-slots"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blueprint / Controls Help Modal [?] -->
+    <div id="blueprint-modal" class="blueprint-modal stone-panel hidden" role="dialog" aria-label="Game Blueprint & Controls">
+      <div class="shop-modal-header">
+        <div class="shop-modal-title">SHIESTY &mdash; GAME BLUEPRINT</div>
+        <button id="blueprint-close-btn" class="shop-close-btn" type="button">&times;</button>
+      </div>
+      <div class="bp-grid">
+        <div class="bp-box">
+          <div class="bp-hdr">MATCH FLOW (4 PHASES)</div>
+          <p><b>1. Laning (0:00&ndash;4:00):</b> Farm CS, trade spells safely (no early 1-shots!), break Turret Plates (+140G).</p>
+          <p><b>2. Boots &amp; Open Jungle:</b> No jungle role! Two champions per lane, and anyone can farm jungle camps &amp; hilltop plateau monsters anytime—dodge their slam telegraphs! Forge <b>Tidewalker Greaves</b> to walk &amp; fight on water.</p>
+          <p><b>3. River Bosses:</b> <b>Solaris Wyrm</b> spawns at 4:00 (Lower River) and <b>Abyssal Leviathan</b> spawns at 10:00 (Upper River) — a lethal team raid granting <b>Leviathan's Sovereignty</b>!</p>
+          <p><b>4. Role Powers &amp; Endgame:</b> <b>[G]</b> activates your Role Power (<b>Wild Rend</b> / <b>Iron Fortify</b> / <b>Windstride</b>). At Lv 10 or 7:00, press <b>[T]</b> for your Endgame Ascension (<b>Dragon Rider</b> / <b>Titan Colossus</b> / <b>Starfall Barrage</b>)!</p>
+        </div>
+        <div class="bp-box">
+          <div class="bp-hdr">CONTROLS &amp; MECHANICS</div>
+          <p><b>RMB:</b> Move / Target &bull; <b>LMB / A:</b> Smooth Kite &amp; Attack-Move &bull; <b>D:</b> Dash (<b>Perfect Dodge</b> = +25% counter!)</p>
+          <p><b>SPACE:</b> <b>Tree-Hopping Canopy Parkour!</b> Chain leaps across trees, cliffs &amp; rocks (<b>30s CD</b>; <b>&infin; @ LV13</b>). Dive enemies mid-chain to slow them. Jump off a <b>Turret Crown</b> for the <b>Super-Jump Knock-Up Slam</b> (always triggers 30s CD &amp; uses all jumps!).</p>
+          <p><b>Q W E R:</b> <b>Ability Combo Chains!</b> Landing 2 hits links for bonus burst; 3+ hits trigger an <b>Earned 1-Shot Finisher!</b> (<b>Ctrl+Key</b> ranks up)</p>
+          <p><b>G:</b> Role Active &bull; <b>T:</b> Endgame Ascension &bull; <b>[F] / Walk-On Wayshrine:</b> 3s Uninterruptible Base Teleport &bull; <b>4:</b> Ward &bull; <b>B:</b> Armory &bull; <b>Wheel:</b> Zoom &bull; <b>Tab:</b> Ledger</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- League-Style Hextech Tab Scoreboard -->
+    <div id="scoreboard-modal" class="scoreboard-modal hx-panel hidden" role="dialog" aria-label="Match Scoreboard">
+      <div id="scoreboard-header" class="sb-match-hdr">
+        <div class="sb-hdr-side blue"><span class="sb-hdr-tag">BLUE TEAM</span><b id="sb-blue-score">0</b><span id="sb-blue-seals" class="sb-seal-pill">0/2 SEALS</span></div>
+        <div class="sb-hdr-mid">
+          <div class="sb-title">MATCH SCOREBOARD</div>
+          <div id="sb-clock" class="sb-clock">00:00</div>
+        </div>
+        <div class="sb-hdr-side red"><span id="sb-red-seals" class="sb-seal-pill">0/2 SEALS</span><b id="sb-red-score">0</b><span class="sb-hdr-tag">RED TEAM</span></div>
+      </div>
+      <div id="scoreboard-body" class="sb-body"></div>
+      <div class="sb-hint">HOLD <b>[TAB]</b> TO VIEW &bull; RELEASE TO CLOSE</div>
+    </div>
+
+    <!-- Live Combo Chain Callout + Parkour Slow-Mo STAY/JUMP Decision Card + Pulsing Skill-Point Prompt -->
+    <div id="low-hp-vignette" class="low-hp-vignette hidden" aria-hidden="true"></div>
+    <div id="death-overlay" class="death-overlay hidden" aria-live="assertive">
+      <div class="death-card">
+        <div class="death-ring-wrap">
+          <svg viewBox="0 0 92 92" class="death-ring-svg">
+            <circle class="dr-bg" cx="46" cy="46" r="40" />
+            <circle id="death-ring-fg" class="dr-fg" cx="46" cy="46" r="40" stroke-dasharray="251.3" stroke-dashoffset="0" />
+          </svg>
+          <div id="death-timer-num" class="death-timer-num">10</div>
+        </div>
+        <div class="death-info">
+          <div class="death-eyebrow">YOU HAVE FALLEN</div>
+          <div class="death-killer-row">
+            <img id="death-killer-img" class="death-killer-img hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+            <div>
+              <div id="death-killer-name" class="death-killer-name">SLAYER</div>
+              <div id="death-killer-method" class="death-killer-method">STRIKE</div>
+            </div>
+          </div>
+          <div id="death-stats-line" class="death-stats-line">K/D/A 0/1/0 &bull; DMG 0</div>
+          <div id="death-shop-tip" class="death-shop-tip hidden">Press <b>[B]</b> to forge upgrades before respawn</div>
+        </div>
+      </div>
+    </div>
+    <div id="parkour-decision-hud" class="parkour-decision-hud hidden" aria-live="polite">
+      <div class="pkd-row">
+        <span class="pkd-jump"><kbd>SPACE</kbd> <b id="pkd-jump-label">JUMP NEXT</b></span>
+        <span class="pkd-sep">&bull;</span>
+        <span class="pkd-stay"><kbd>S</kbd> / WAIT <b>STAY (HIDDEN)</b></span>
+      </div>
+      <div class="pkd-bar"><i id="pkd-bar-fill"></i></div>
+    </div>
+    <div id="combo-hud-pill" class="combo-hud-pill hidden" aria-live="polite"></div>
+    <div id="skill-pts-banner" class="skill-pts-banner hidden"></div>
+    <div id="tp-channel-bar" class="tp-channel-bar hidden" aria-live="polite">
+      <div class="tpc-label">TELEPORTING TO SANCTUARY &bull; <span id="tp-channel-sec">3.0s</span> <small>(UNINTERRUPTIBLE)</small></div>
+      <div class="tpc-track"><i id="tp-channel-fill"></i></div>
+    </div>
+    <!-- Decorative forged-iron & gold frame wrapping exact 264x152 canvas minimap (no id, pointer-events: none) -->
+    <div class="minimap-bezel-v83" aria-hidden="true"></div>
+
+    <!-- Simplified Diablo-Inspired Obsidian-Iron & Antique Burnished-Gold Bottom HUD -->
+    <div class="bottom-bar cmd-deck modern-hud">
+      <!-- Left Wing: 88px Crimson Vitality Orb + Bronze Champion Portrait Medallion + Compact Stats -->
+      <div class="hud-left-wing modern-left">
+        <div id="hud-hp-bar-modern" class="modern-bars-wrap diablo-orb-shell" aria-label="Champion Health">
+          <div class="modern-hp-track">
+            <div id="hud-hp-drain" class="modern-hp-drain"></div>
+            <div id="hud-hp-fill" class="modern-hp-fill"></div>
+            <div id="hud-shield-fill" class="modern-shield-fill"></div>
+            <div id="hud-shield-ring" style="display:none;"></div>
+            <div class="modern-hp-ticks"></div>
+            <div class="modern-hp-text"><b id="hud-hp-cur">1620</b> <span id="hud-hp-text">/ 1620</span></div>
+          </div>
+        </div>
+        <div class="hud-identity-col">
+          <div class="champ-portrait-wrap modern-port">
+            <svg class="xp-ring-svg" viewBox="0 0 80 80">
+              <circle class="xp-ring-bg" cx="40" cy="40" r="37" />
+              <circle id="hud-xp-ring" class="xp-ring-fg" cx="40" cy="40" r="37" stroke-dasharray="232.5" stroke-dashoffset="232.5" />
+            </svg>
+            <div id="hud-portrait" class="champ-portrait">JB</div>
+            <div id="hud-lvl-badge" class="lvl-circle">1</div>
+            <div id="hud-name" class="orb-hero-name">JB</div>
+          </div>
+          <div class="hud-mini-stats modern-stats" aria-label="Core Stats">
+            <span><small>DMG</small><b id="stat-dmg">100%</b></span>
+            <span><small>ARM</small><b id="stat-arm">34</b></span>
+            <span><small>SPR</small><b id="stat-spr">30</b></span>
+            <span><small>SPD</small><b id="stat-spd">100%</b></span>
+            <span class="stat-rng-chip"><small>RNG</small><b id="stat-rng">68</b></span>
+            <span class="stat-crit-chip"><small>CRIT</small><b id="stat-crit">0%</b></span>
+          </div>
+          <span id="hud-stats" style="display:none;">DMG 100%</span>
+        </div>
+      </div>
+
+      <!-- Center Deck: Buff Pills + Minimal QWER | Utility Action Bar + Gilded XP Rail -->
+      <div class="hud-center-deck modern-center">
+        <div class="buff-row cmd-buffs">
+          <span id="buff-blue" class="buff-pill blue hidden"></span>
+          <span id="buff-red" class="buff-pill red hidden"></span>
+          <span id="buff-baron" class="buff-pill baron hidden"></span>
+          <span id="buff-boots" class="buff-pill boots hidden"></span>
+          <span id="buff-ascend" class="buff-pill ascend hidden"></span>
+          <span id="buff-parkour" class="buff-pill parkour hidden"></span>
+          <span id="buff-highground" class="buff-pill hg hidden">HIGH GROUND</span>
+        </div>
+
+        <div class="hud-skill-row modern-skill-row">
+          <div class="ability-rack cmd-abilities">
+            <div class="ab-slot" data-slot="q">
+              <button class="ab-up-btn hidden" id="up-q-btn" title="Rank Up Q [Ctrl+Q]">▲</button>
+              <span class="ab-key">Q</span>
+              <div class="ab-icon" id="ab-q-icon"></div>
+              <div class="ab-pip" id="pip-q"></div>
+              <div class="ab-cd ready" id="ab-q-cd"></div>
+              <div class="ab-tooltip" id="tip-q"></div>
+            </div>
+            <div class="ab-slot" data-slot="w">
+              <button class="ab-up-btn hidden" id="up-w-btn" title="Rank Up W [Ctrl+W]">▲</button>
+              <span class="ab-key">W</span>
+              <div class="ab-icon" id="ab-w-icon"></div>
+              <div class="ab-pip" id="pip-w"></div>
+              <div class="ab-cd ready" id="ab-w-cd"></div>
+              <div class="ab-tooltip" id="tip-w"></div>
+            </div>
+            <div class="ab-slot" data-slot="e">
+              <button class="ab-up-btn hidden" id="up-e-btn" title="Rank Up E [Ctrl+E]">▲</button>
+              <span class="ab-key">E</span>
+              <div class="ab-icon" id="ab-e-icon"></div>
+              <div class="ab-pip" id="pip-e"></div>
+              <div class="ab-cd ready" id="ab-e-cd"></div>
+              <div class="ab-tooltip" id="tip-e"></div>
+            </div>
+            <div class="ab-slot ab-slot-ult" data-slot="r">
+              <button class="ab-up-btn hidden" id="up-r-btn" title="Rank Up R [Ctrl+R]">▲</button>
+              <span class="ab-key ab-key-ult">R</span>
+              <div class="ab-icon" id="ab-r-icon"></div>
+              <div class="ab-pip" id="pip-r"></div>
+              <div class="ab-cd" id="ab-r-cd">LV6</div>
+              <div class="ab-tooltip" id="tip-r"></div>
+            </div>
+          </div>
+          <div class="hud-skill-divider"></div>
+          <div class="hud-util-grid hud-util-strip">
+            <div class="ab-slot ab-slot-util" data-util="spc">
+              <span class="ab-key">SPC</span>
+              <div class="ab-icon" id="ab-spc-icon"></div>
+              <span id="ab-spc-name" style="display:none;">Vault</span>
+              <div class="ab-cd ready" id="ab-spc-cd"></div>
+              <div class="ab-tooltip"><b>Parkour &amp; Vault</b><div class="tip-chips"><span>30s CD</span><span>∞ @ LV13</span><span>DIVE + SLOW</span></div>Leap trees/cliffs &amp; dive enemies to slow them. Turret Super-Jump knocks up (always 30s CD!).</div>
+            </div>
+            <div class="ab-slot ab-slot-util ab-slot-flash" data-slot="d">
+              <span class="ab-key">D</span>
+              <div class="ab-icon" id="ab-d-icon"></div>
+              <div class="ab-cd ready" id="ab-d-cd"></div>
+              <div class="ab-tooltip"><b>Flash Blink</b><div class="tip-chips"><span>RANGE 385</span><span>CD 16s</span></div>Blink through walls. Dodge shots for +25% Counter!</div>
+            </div>
+            <div class="ab-slot ab-slot-util" data-slot="4">
+              <span class="ab-key">4</span>
+              <div class="ab-icon" id="ab-4-icon"></div>
+              <div class="ab-cd ready" id="ab-4-cd"></div>
+              <div class="ab-tooltip"><b>Stealth Ward</b><div class="tip-chips"><span>VISION</span><span>60s</span></div>Reveal fog &amp; tall bushes.</div>
+            </div>
+            <div class="ab-slot ab-slot-util ab-slot-role" data-util="g">
+              <span class="ab-key">G</span>
+              <div class="ab-icon" id="ab-g-icon"></div>
+              <div class="ab-cd ready" id="ab-g-cd"></div>
+              <div class="ab-tooltip" id="tip-g"><b>Active Boon</b><div class="tip-chips"><span>ACTIVE</span></div>Signature lane active move.</div>
+            </div>
+            <div class="ab-slot ab-slot-util ab-slot-ascend" data-util="t">
+              <span class="ab-key ab-key-ult">T</span>
+              <div class="ab-icon" id="ab-t-icon"></div>
+              <div class="ab-cd" id="ab-t-cd">LV10</div>
+              <div class="ab-tooltip" id="tip-t"><b>Endgame Ascension</b><div class="tip-chips"><span>LV 10 / 7:00</span></div>Dragon Rider / Titan Colossus / Starfall.</div>
+            </div>
+            <div class="ab-slot ab-slot-util ab-slot-wayshrine" id="ab-f-slot" data-util="f" title="Wayshrine Teleport — Walk onto an allied Wayshrine to teleport back (3.0s uninterruptible)">
+              <span class="ab-key">TP</span>
+              <div class="ab-icon" id="ab-f-icon"></div>
+              <div class="ab-cd ready" id="ab-f-cd"></div>
+              <div class="ab-tooltip"><b>Wayshrine Teleport</b><div class="tip-chips"><span>WALK-ON PAD</span><span>3.0s</span></div>Walk onto an allied Wayshrine to teleport back (3.0s uninterruptible).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modern-xp-track" aria-label="Experience Progress">
+          <div id="hud-xp-fill" class="modern-xp-fill"></div>
+        </div>
+      </div>
+
+      <!-- Right Wing: 3x2 Dark-Iron Item Grid + Burnished Gold SHOP Button -->
+      <div class="hud-right-wing modern-right">
+        <div id="inventory-grid" class="inventory-grid cmd-inv-grid" aria-label="Equipped Items"></div>
+        <button id="shop-toggle-btn" class="shop-toggle-btn cmd-shop-btn modern-shop-btn" type="button" title="Toggle Ironforge Armory [B]">
+          <span id="shop-toggle-icon" class="shop-toggle-svg"></span>
+          <span class="shop-toggle-title">SHOP</span>
+          <span id="shop-gold-pill" class="shop-gold-pill">0G</span>
+          <span class="shop-hotkey-badge">B</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="end-modal" class="overlay hidden">
+    <div id="victory-confetti" class="victory-confetti" aria-hidden="true"></div>
+    <div class="end-card victory-royale-card">
+      <div class="victory-sunburst" aria-hidden="true"></div>
+      <div class="end-crest-line"></div>
+      <div id="end-crown-badge" class="end-crown-badge">VICTORY ROYALE</div>
+      <div id="end-title" class="end-title">VICTORY</div>
+      <div id="end-sub" class="end-sub">ENEMY ANCIENT CORE SHATTERED</div>
+      <div id="end-your-recap" class="end-your-recap"></div>
+      <div class="end-score-strip">
+        <span class="end-team blue">BLUE <b id="end-blue-kills">0</b></span>
+        <span id="end-mvp-badge" class="end-mvp-badge">MVP: JB</span>
+        <span class="end-team red"><b id="end-red-kills">0</b> RED</span>
+      </div>
+      <div id="end-stats-table" class="end-stats-table"></div>
+      <div id="end-ai-telemetry" class="end-ai-telemetry">ADAPTIVE AI GEN #1 &bull; RATING 1200</div>
+      <div class="end-actions">
+        <button id="continue-streak-btn" class="start-btn victory-cta-btn" type="button">PLAY AGAIN</button>
+        <button id="lobby-btn" class="start-btn stone-alt-btn" type="button">CHAMPION SELECT</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/three.module.js",
+        "three/addons/": "/vendor/three/addons/"
+      }
+    }
+  </script>
+  <script src="sfx.js?v=94"></script>
+  <script src="osrsIcons.js?v=94"></script>
+  <script src="champions.js?v=94"></script>
+  <script src="mobaEngine.js?v=94"></script>
+  <script src="adaptiveAI.js?v=94"></script>
+  <script type="module" src="renderer3d.js?v=94"></script>
+  <script src="shop2027.js?v=94"></script>
+  <script src="/vendor/supabase/supabase.js?v=94"></script>
+  <script src="supabaseClient.js?v=94"></script>
+  <script src="multiplayer.js?v=94"></script>
+  <script src="game.js?v=94"></script>
+</body>
+</html>
