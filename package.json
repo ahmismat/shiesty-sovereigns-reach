@@ -11,7 +11,7 @@
     "test": "node test.js"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.103.0",
+    "@supabase/supabase-js": "2.121.0",
     "three": "^0.188.0"
   }
 }
