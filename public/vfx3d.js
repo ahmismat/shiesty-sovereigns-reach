@@ -1312,15 +1312,18 @@ export function createVFXManager(scene, SCALE) {
       items.push(addEnergyPillar(g, 0xf5c563, 18, 1.45, 3.2, 0.60));
       fadeStart = 0.38;
     } else if (k === 'abu_r') {
-      const rune = addGroundDecal(g, VFX_TEX.sheikahRune, 0xf5c563, r3 * 2.1, 0.38, 0.78);
-      const inner = addShaderRing(g, 0x34d399, r3 * 2.05, 0.44, 0.72, 1);
-      items.push(rune, inner);
+      // FOR I AM ABU: Towering royal gold ascension pillar + hexagonal emerald-gold dominion arena!
+      const rune = addGroundDecal(g, VFX_TEX.sheikahRune, 0xfde047, r3 * 2.15, 0.38, 0.80);
+      const inner = addShaderRing(g, 0x34d399, r3 * 2.08, 0.44, 0.74, 1);
+      const throne = addEnergyPillar(g, 0xfde047, 36, r3 * 0.30, 4.6, isExtreme ? 0.60 : 0.72);
+      items.push(rune, inner, throne);
       const pCount = isDense ? 4 : 6;
       for (let i = 0; i < pCount; i++) {
         const a = (i / pCount) * Math.PI * 2;
-        items.push(addEnergyPillar(g, i % 2 ? 0xf5c563 : 0x34d399, 14, 0.60, 3.4, 0.62, Math.cos(a) * r3 * 0.92, Math.sin(a) * r3 * 0.92));
+        items.push(addEnergyPillar(g, i % 2 ? 0xf5c563 : 0x34d399, 18, 0.72, 3.8, 0.66, Math.cos(a) * r3 * 0.92, Math.sin(a) * r3 * 0.92));
       }
-      fadeStart = 0.42;
+      addSparkBurst(g, items, isDense ? 5 : 9, 0xfde047, 2.8, 4.4, 1.6, true);
+      fadeStart = 0.44;
     }
     // ----- UNCLE LU: Arc-Tech Artificer (v=90 crisp tempered arc bolts) -----
     else if (k === 'lu_q') {
@@ -1352,10 +1355,16 @@ export function createVFXManager(scene, SCALE) {
       }
       fadeStart = 0.38;
     } else if (k === 'lu_r') {
-      items.push(addGroundDecal(g, VFX_TEX.sheikahRune, 0x22d3ee, 12.8, 0.38, 0.78));
-      items.push(addEnergyPillar(g, 0xfde047, 25, 1.85, 4.4, 0.70));
-      addSparkBurst(g, items, isDense ? 5 : 8, 0x22d3ee, 2.6, 4.0, 1.3, true);
-      fadeStart = 0.40;
+      // CLAUDE TAKEOVER: 3 triangular cyan-amber AI drone descent beams + neural hex sigil!
+      items.push(addGroundDecal(g, VFX_TEX.sheikahRune, 0x38d9f5, r3 * 1.95, 0.38, 0.80));
+      items.push(addGroundDecal(g, VFX_TEX.hexRing, 0xfde047, r3 * 1.65, 0.42, 0.72));
+      for (let i = 0; i < 3; i++) {
+        const a = yaw + (i * Math.PI * 2) / 3;
+        const bx = Math.cos(a) * (r3 * 0.48), bz = Math.sin(a) * (r3 * 0.48);
+        items.push(addEnergyPillar(g, i === 0 ? 0xfde047 : 0x38d9f5, 28, 1.35, 4.2, 0.70, bx, bz));
+      }
+      addSparkBurst(g, items, isDense ? 5 : 9, 0x38d9f5, 2.6, 4.2, 1.5, true);
+      fadeStart = 0.42;
     }
     // ----- ICY BUR: Frostmane Ranger (v=91 extreme-clash additive ring trim) -----
     else if (k === 'icy_q') {
@@ -1389,17 +1398,24 @@ export function createVFXManager(scene, SCALE) {
       if (!isDense) items.push(addGroundDecal(g, VFX_TEX.smokeWisp, 0xe0f2fe, 8.4, 0.42, 0.42));
       fadeStart = 0.36;
     } else if (k === 'icy_r') {
-      items.push(addGroundDecal(g, VFX_TEX.sheikahRune, 0x38bdf8, r3 * 2.05, 0.36, isExtreme ? 0.66 : 0.76));
-      if (!isExtreme) items.push(addGroundDecal(g, VFX_TEX.smokeWisp, 0xe0f2fe, r3 * 1.85, 1.2, 0.34));
-      const dCount = isExtreme ? 4 : (isDense ? 6 : 8);
+      // PUT EM IN THE COOP: Octagonal ring of tall crystalline ice-coop fence spikes + swirling blizzard shards!
+      items.push(addGroundDecal(g, VFX_TEX.sheikahRune, 0x38bdf8, r3 * 2.08, 0.36, isExtreme ? 0.66 : 0.78));
+      if (!isExtreme) items.push(addGroundDecal(g, VFX_TEX.smokeWisp, 0xe0f2fe, r3 * 1.9, 1.2, 0.34));
+      const dCount = isExtreme ? 6 : 8;
       for (let i = 0; i < dCount; i++) {
         const a = (i / dCount) * Math.PI * 2;
-        const rad = r3 * (0.36 + (i % 3) * 0.24);
-        const dg = makeMesh(V_GEOS.cone, solidMat(i % 2 ? 0x38bdf8 : 0xe0f2fe, 0x38bdf8, 1.9), Math.cos(a) * rad, 2.4 + (i % 3) * 1.3, Math.sin(a) * rad, 0.60, 3.8, 0.60, Math.PI / 2, a, 0);
-        dg.userData = { isOrbit: true, a, rad };
-        g.add(dg); items.push(dg);
+        const fx = Math.cos(a) * r3 * 0.92, fz = Math.sin(a) * r3 * 0.92;
+        const fence = makeMesh(V_GEOS.cone, solidMat(i % 2 ? 0x7be6fa : 0xe0f2fe, 0x0ea5e9, 1.8, 0.90), fx, 4.8, fz, 1.05, 11.2, 1.05, 0, a, 0);
+        fence.userData = { isSpike: true, h: 11.2 };
+        g.add(fence); items.push(fence);
+        if (!isDense) {
+          const rad = r3 * (0.36 + (i % 3) * 0.20);
+          const dg = makeMesh(V_GEOS.cone, solidMat(0x38bdf8, 0x38bdf8, 1.9), Math.cos(a) * rad, 2.6 + (i % 3) * 1.1, Math.sin(a) * rad, 0.56, 3.6, 0.56, Math.PI / 2, a, 0);
+          dg.userData = { isOrbit: true, a, rad };
+          g.add(dg); items.push(dg);
+        }
       }
-      fadeStart = 0.42;
+      fadeStart = 0.44;
     }
     // ----- DEMON: Hellfire Raider (v=90 crisp magma contrast, zero bloom wash) -----
     else if (k === 'demon_q') {
@@ -1444,23 +1460,23 @@ export function createVFXManager(scene, SCALE) {
       addSparkBurst(g, items, isDense ? 5 : 8, 0xf97316, 2.6, 4.4, 1.5, true);
       fadeStart = 0.40;
     }
-    // ----- ULTRA: Artillery Mech (v=91 extreme-clash additive ring trim) -----
+    // ----- ULTRA: Golden Paragon (Ka-Ra-Chi solar beam & Mind the Gap chasm barrier!) -----
     else if (k === 'ultra_q') {
-      items.push(addCrossBeam(g, VFX_TEX.lightningBolt, 0x38bdf8, Math.max(6, dist3), 5.4, 2.7, yaw, isExtreme ? 0.64 : 0.72));
+      items.push(addCrossBeam(g, VFX_TEX.lightningBolt, 0xfde047, Math.max(8, dist3), 6.2, 2.7, yaw, isExtreme ? 0.68 : 0.78));
       if (!isDense) {
-        const b2 = addCrossBeam(g, VFX_TEX.lightningBolt, 0xffffff, Math.max(6, dist3), 2.6, 2.8, yaw, 0.68);
+        const b2 = addCrossBeam(g, VFX_TEX.lightningBolt, 0x38bdf8, Math.max(8, dist3), 3.4, 2.8, yaw, 0.74);
         b2.userData.isMinor = true;
         items.push(b2);
       }
-      addSparkBurst(g, items, isExtreme ? 2 : (isDense ? 3 : 5), 0x38bdf8, 2.7, 3.5, 0.95, true, true);
-      fadeStart = 0.34;
+      addSparkBurst(g, items, isExtreme ? 3 : (isDense ? 4 : 7), 0xfde047, 2.7, 3.8, 1.1, true, true);
+      fadeStart = 0.36;
     } else if (k === 'ultra_w') {
       if (!isExtreme) {
         const sw = addShaderRing(g, 0x38bdf8, r3 * 2.02, 0.38, 0.74, 0);
         sw.userData.isLowRing = true;
         items.push(sw);
       }
-      items.push(addGroundDecal(g, VFX_TEX.hexRing, 0xef4444, r3 * 1.78, 0.44, isExtreme ? 0.66 : 0.72));
+      items.push(addGroundDecal(g, VFX_TEX.hexRing, 0xfde047, r3 * 1.78, 0.44, isExtreme ? 0.66 : 0.74));
       if (!isDense) {
         const core = makeMesh(V_GEOS.plane, texMat(VFX_TEX.softGlow, 0x38bdf8, 0.50), 0, 2.4, 0, r3 * 1.38, r3 * 1.38, 1, -Math.PI / 2);
         core.userData.isMinor = true;
@@ -1477,13 +1493,17 @@ export function createVFXManager(scene, SCALE) {
       addSparkBurst(g, items, isExtreme ? 2 : (isDense ? 3 : 5), 0xfde047, 2.4, 3.2, 0.85, true, true);
       fadeStart = 0.34;
     } else if (k === 'ultra_r') {
-      if (!isExtreme) items.push(addGroundDecal(g, VFX_TEX.groundCrack, 0x38bdf8, r3 * 2.1, 0.32, 0.76));
-      items.push(addGroundDecal(g, VFX_TEX.sheikahRune, 0x38bdf8, r3 * 2.1, 0.38, isExtreme ? 0.68 : 0.78));
-      items.push(addShaderRing(g, 0xef4444, r3 * 2.1, 0.46, isExtreme ? 0.58 : 0.74, 0));
-      items.push(addEnergyPillar(g, 0x38bdf8, 34, r3 * 0.42, 4.6, isExtreme ? 0.62 : 0.70));
-      items.push(addVerticalBolt(g, 0xffffff, 34, 4.2));
-      addSparkBurst(g, items, isExtreme ? 4 : (isDense ? 5 : 9), 0x38bdf8, 2.8, 4.8, 1.3, true);
-      fadeStart = 0.40;
+      // MIND THE GAP: Blazing perpendicular energy chasm wall + ground crack + knockback shockwave!
+      const perpYaw = yaw + Math.PI * 0.5;
+      const wallLen = Math.max(24, r3 * 1.9);
+      if (!isExtreme) items.push(addGroundDecal(g, VFX_TEX.groundCrack, 0xfde047, wallLen * 0.95, 0.34, 0.76));
+      items.push(addCrossBeam(g, VFX_TEX.lightningBolt, 0xfde047, wallLen, 5.4, 2.8, perpYaw, isExtreme ? 0.68 : 0.80));
+      items.push(addCrossBeam(g, VFX_TEX.lightningBolt, 0x38bdf8, wallLen, 3.2, 3.4, perpYaw, 0.74));
+      const sw = addShaderRing(g, 0x38bdf8, r3 * 1.9, 0.44, isExtreme ? 0.58 : 0.74, 0);
+      sw.userData.isLowRing = true;
+      items.push(sw);
+      addSparkBurst(g, items, isExtreme ? 4 : (isDense ? 6 : 10), 0xfde047, 2.8, 4.8, 1.5, true);
+      fadeStart = 0.42;
     }
     // ----- SMOKE: Plague Lantern Wraith (v=86 crisp anti-overdraw smoke stacks!) -----
     else if (k === 'smoke_q') {
@@ -1505,15 +1525,24 @@ export function createVFXManager(scene, SCALE) {
       items.push(addGroundDecal(g, VFX_TEX.runeCircle, 0xf97316, 6.2, 0.36, 0.90));
       fadeStart = 0.34;
     } else if (k === 'smoke_r') {
-      items.push(addGroundDecal(g, VFX_TEX.runeCircle, 0xc084fc, r3 * 2.05, 0.36, 0.92));
-      const pfCount = isDense ? 3 : 4;
-      for (let i = 0; i < pfCount; i++) {
-        const a = (i / pfCount) * Math.PI * 2;
-        const pf = makeMesh(V_GEOS.plane, texMat(VFX_TEX.smokeWisp, i % 2 ? 0x4c1d95 : 0x7c2d12, 0.62, false), Math.cos(a) * r3 * 0.5, 2.2 + (i % 3) * 0.9, Math.sin(a) * r3 * 0.5, r3 * 0.88, r3 * 0.88, 1, -Math.PI / 2);
-        pf.userData = { isOrbit: true, a, rad: r3 * 0.52 };
-        g.add(pf); items.push(pf);
+      // FACE OF CLAY: Wide fan of 3 terracotta-amethyst petrifying gaze beams + shattering clay spikes!
+      const gazeOffs = isDense ? [0] : [-0.36, 0, 0.36];
+      for (let j = 0; j < gazeOffs.length; j++) {
+        const off = gazeOffs[j];
+        const b = addCrossBeam(g, VFX_TEX.smokeWisp, j % 2 === 0 ? 0xd97706 : 0xc084fc, Math.max(24, r3 * 1.65), off === 0 ? 6.4 : 4.6, 2.6, yaw + off, off === 0 ? 0.84 : 0.70);
+        if (off !== 0) b.userData.isMinor = true;
+        items.push(b);
       }
-      items.push(addEnergyPillar(g, 0xf97316, 22, 1.75, 3.0, 0.78));
+      items.push(addGroundDecal(g, VFX_TEX.runeCircle, 0xc084fc, r3 * 1.9, 0.36, 0.86));
+      const sCount = isDense ? 4 : 6;
+      for (let i = 0; i < sCount; i++) {
+        const a = yaw + ((i / (sCount - 1)) - 0.5) * 1.1;
+        const distS = r3 * (0.48 + (i % 2) * 0.25);
+        const sp = makeMesh(V_GEOS.cone, solidMat(0xd97706, 0x7e22ce, 1.3, 0.90), Math.sin(a) * distS, 2.2, Math.cos(a) * distS, 0.92, 5.2, 0.92, 0, a, 0);
+        sp.userData = { isSpike: true, h: 5.2 };
+        g.add(sp); items.push(sp);
+      }
+      fadeStart = 0.42;
     }
     // ----- SPRITE626, JAY MONEY & KING JAN UN (v=90 unified balanced bloom) -----
     else if (k === 'gp_q' || k === 'gp_e') {
@@ -1564,11 +1593,15 @@ export function createVFXManager(scene, SCALE) {
       addSparkBurst(g, items, isDense ? 3 : 5, 0x10b981, 2.4, 3.4, 0.95, true, true);
       fadeStart = 0.36;
     } else if (k === 'jm_r') {
-      items.push(addGroundDecal(g, VFX_TEX.sheikahRune, 0xfbbf24, r3 * 2.15, 0.38, 0.78));
-      items.push(addShaderRing(g, 0x10b981, r3 * 2.1, 0.44, 0.74, 1));
-      items.push(addEnergyPillar(g, 0xfde047, 34, r3 * 0.40, 4.0, 0.70));
-      addSparkBurst(g, items, isDense ? 6 : 10, 0xfbbf24, 3.2, 5.0, 2.0, true);
-      fadeStart = 0.40;
+      // DEAD ON ARRIVAL: Obsidian-gold vertical execution casket beam + golden shatter cross + coin burst!
+      items.push(addGroundDecal(g, VFX_TEX.sheikahRune, 0xfbbf24, r3 * 2.15, 0.38, 0.80));
+      items.push(addShaderRing(g, 0x10b981, r3 * 2.08, 0.44, 0.74, 1));
+      items.push(addEnergyPillar(g, 0xfbbf24, 38, r3 * 0.42, 4.6, 0.76));
+      items.push(addEnergyPillar(g, 0x10b981, 28, r3 * 0.24, 4.2, 0.64));
+      const xMark = makeMesh(V_GEOS.plane, texMat(VFX_TEX.shatterCross, 0xfde047, 0.78), 0, 2.8, 0, r3 * 1.9, r3 * 1.9, 1, -Math.PI / 2, 0, Math.PI / 4);
+      g.add(xMark); items.push(xMark);
+      addSparkBurst(g, items, isDense ? 6 : 12, 0xfbbf24, 3.4, 5.2, 2.1, true);
+      fadeStart = 0.44;
     } else if (k === 'kju_q') {
       items.push(addCrossBeam(g, VFX_TEX.shockwave, 0xfbbf24, 20, 5.0, 2.4, yaw, 0.72));
       const sw = addShaderRing(g, 0xef4444, 11.4, 0.36, 0.72, 0);

@@ -581,23 +581,44 @@
   const inBrush = (ent) => BRUSHES.some((b) => ent.x >= b.x && ent.x <= b.x + b.w && ent.y >= b.y && ent.y <= b.y + b.h);
   const pointInsideWall = (x, y, r = 10) => WALLS.some((w) => x > w.x - r && x < w.x + w.w + r && y > w.y - r && y < w.y + w.h + r);
 
-  // Height-Aware Walkable Surface Query (smooth 14 hills + Tree Canopies z~68-74 + Turret Crowns z=98 + Rocks z=24!)
+  // Height-Aware Walkable Surface Query (smooth 14 hills + Tree Canopies + Turret Crowns + ALL World Props, Destructibles, Crates & Rocks!)
   function getSurfaceHeightAt(x, y, curZ = 0) {
     let h = MOBA && MOBA.sampleHillHeightWorld ? MOBA.sampleHillHeightWorld(x, y, WALLS) : 0;
-    if (curZ >= 72) {
+    if (curZ >= 68) {
       for (const t of turrets) {
-        if (t.hp > 0 && Math.hypot(x - t.x, y - t.y) <= t.r + 36) h = Math.max(h, 98);
+        if (t.hp > 0 && Math.hypot(x - t.x, y - t.y) <= t.r + 40) h = Math.max(h, 98);
       }
     }
-    if (curZ >= 50 && window.WORLD_TREES) {
+    if (curZ >= 42 && window.WORLD_TREES) {
       for (const tr of window.WORLD_TREES) {
         if (tr.state && tr.state !== 'standing') continue;
-        if (curZ >= tr.zTop - 18 && Math.hypot(x - tr.x, y - tr.y) <= (tr.canopyR || 34) + 14) h = Math.max(h, tr.zTop || 68);
+        if (curZ >= (tr.zTop || 68) - 22 && Math.hypot(x - tr.x, y - tr.y) <= (tr.canopyR || 34) + 18) h = Math.max(h, tr.zTop || 68);
       }
     }
-    if (curZ >= 16 && window.WORLD_ROCKS) {
+    if (curZ >= 12 && window.WORLD_ROCKS) {
       for (const rk of window.WORLD_ROCKS) {
-        if (Math.hypot(x - rk.x, y - rk.y) <= rk.r + 6) h = Math.max(h, rk.zTop || 24);
+        if (Math.hypot(x - rk.x, y - rk.y) <= (rk.r || 12) + 22) h = Math.max(h, rk.zTop || 24);
+      }
+    }
+    if (curZ >= 10 && window.WORLD_PROPS) {
+      for (const pr of window.WORLD_PROPS) {
+        if (curZ >= Math.max(10, (pr.zTop || 28) - 22) && Math.hypot(x - pr.x, y - pr.y) <= (pr.landR || (pr.r || 18) + 18)) {
+          h = Math.max(h, pr.zTop || 28);
+        }
+      }
+    }
+    if (curZ >= 14 && destructibles.length) {
+      for (const dObj of destructibles) {
+        if (dObj.blocksMovement && curZ >= Math.max(14, (dObj.height || 72) - 24) && Math.hypot(x - dObj.x, y - dObj.y) <= (dObj.r || 32) + 18) {
+          h = Math.max(h, dObj.height || 72);
+        }
+      }
+    }
+    if (curZ >= 12 && crates.length) {
+      for (const cr of crates) {
+        if (cr.respawn <= 0 && cr.hp > 0 && Math.hypot(x - cr.x, y - cr.y) <= (cr.r || 18) + 16) {
+          h = Math.max(h, 26);
+        }
       }
     }
     return h;
@@ -837,14 +858,39 @@
     return WALLS.some((w) => c.x > w.x - 58 && c.x < w.x + w.w + 58 && c.y > w.y - 58 && c.y < w.y + w.h + 58);
   }
 
+  function getExtraParkourProps() {
+    const out = window.WORLD_PROPS ? window.WORLD_PROPS.slice() : [];
+    for (let i = 0; i < destructibles.length; i++) {
+      const d = destructibles[i];
+      if (d && d.blocksMovement) {
+        out.push({ key: `dest_${d.id}`, x: d.x, y: d.y, zTop: d.height || 72, kind: 'barricade' });
+      }
+    }
+    for (let i = 0; i < crates.length; i++) {
+      const cr = crates[i];
+      if (cr && cr.respawn <= 0 && cr.hp > 0) {
+        out.push({ key: `crate_${cr.id}`, x: cr.x, y: cr.y, zTop: 26, kind: 'crate' });
+      }
+    }
+    return out;
+  }
+  function findParkourTarget(c, aimX, aimY) {
+    if (!MOBA || !c) return null;
+    return MOBA.findNextParkourPerch(
+      c, aimX, aimY,
+      window.WORLD_TREES || [], WALLS, window.WORLD_ROCKS || [], turrets,
+      c.lastPerchKey, getExtraParkourProps()
+    );
+  }
+
   function triggerJumpOrParkour(c, aimX = undefined, aimY = undefined) {
     if (!c || c.respawn > 0 || c.stun > 0) return;
     if ((c.trapped || 0) > 0) { if (c.isPlayer) addSfx(c.x, c.y - 36, 'TRAPPED!', '#4ade80', 15); return; }
 
-    // Instant Parkour Chain Buffer! Pressing SPACE in final 35% of a leap queues immediate next hop with ZERO pause!
+    // Instant Parkour Chain Buffer! Pressing SPACE in final 45% of a leap queues immediate next hop with ZERO pause!
     if (c.leapArc) {
       const lp = c.leapArc.t / Math.max(0.05, c.leapArc.dur);
-      if (lp >= 0.65 && c.leapArc.kind !== 'super_slam' && c.leapArc.kind !== 'enemy_grapple') {
+      if (lp >= 0.55 && c.leapArc.kind !== 'super_slam' && c.leapArc.kind !== 'enemy_grapple') {
         c.parkourChainBuffered = { x: aimX ?? mouse.worldX, y: aimY ?? mouse.worldY };
       }
       return;
@@ -855,8 +901,9 @@
     c.windupTimer = 0;
     c.perchDecisionTimer = 0;
 
-    // Turret Sky-Launch SUPER JUMP! EXCLUSIVELY from towers, ALWAYS consumes ALL remaining jumps & locks parkour for 30s (even at LV 13+)!
-    if ((c.groundZ || 0) >= 90 && !c.leapArc) {
+    // Turret Sky-Launch SUPER JUMP! EXCLUSIVELY from live towers, ALWAYS consumes ALL remaining jumps & locks parkour for 30s (even at LV 13+)!
+    const onLiveTurret = (c.groundZ || 0) >= 90 && (c.perchedKind === 'turret' || turrets.some((t) => t.hp > 0 && Math.hypot(c.x - t.x, c.y - t.y) <= t.r + 44));
+    if (onLiveTurret && !c.leapArc) {
       if ((c.cds.parkour || 0) > 0) {
         c.groundZ = 0;
         c.vz = 320;
@@ -915,13 +962,10 @@
       }
     }
 
-    // Level-Scaled Tree-Hopping Canopy Parkour (3 -> 5 -> 8 -> UNLIMITED; 30s CD strictly enforced whenever cds.parkour > 0!)
+    // Level-Scaled All-Object Parkour (3 -> 5 -> 8 -> UNLIMITED; 30s CD strictly enforced whenever cds.parkour > 0!)
     const canStartOrContinueParkour = inActiveChain || (c.cds.parkour || 0) <= 0;
     if (MOBA && canStartOrContinueParkour && (c.parkourChain || 0) < maxChain && (c.cds.jump || 0) <= 0) {
-      const perch = MOBA.findNextParkourPerch(
-        c, aimX ?? mouse.worldX, aimY ?? mouse.worldY,
-        window.WORLD_TREES, WALLS, window.WORLD_ROCKS, turrets, c.lastPerchKey
-      );
+      const perch = findParkourTarget(c, aimX ?? mouse.worldX, aimY ?? mouse.worldY);
       if (perch) {
         cancelShrineTeleport(c);
         const flyDist = Math.hypot(perch.x - c.x, perch.y - c.y);
@@ -938,15 +982,19 @@
         if (c.isPlayer && window.SFX) window.SFX.vault();
         if (c.isPlayer) {
           const capLabel = isUnlimited ? '∞' : maxChain;
-          addSfx(c.x, c.y - 42, `${perch.kind === 'tree' ? 'TREE HOP' : (perch.kind === 'turret' ? 'TURRET CLIMB' : 'PARKOUR')} ${c.parkourChain}/${capLabel}!`, '#4ade80', 16, 'status');
+          const kindLabels = {
+            tree: 'TREE HOP', turret: 'TURRET CLIMB', cliff: 'HILL VAULT',
+            statue: 'STATUE VAULT', wall: 'WALL VAULT', gate: 'WALL VAULT',
+            arch: 'WALL VAULT', tower: 'WALL VAULT', barricade: 'BARRICADE HOP',
+            boulder: 'BOULDER HOP', rock: 'BOULDER HOP', shrine: 'SHRINE VAULT',
+            fountain: 'SHRINE VAULT', nexus: 'SHRINE VAULT', obelisk: 'SHRINE VAULT'
+          };
+          addSfx(c.x, c.y - 42, `${kindLabels[perch.kind] || 'PARKOUR'} ${c.parkourChain}/${capLabel}!`, '#4ade80', 16, 'status');
         }
         return;
       }
     } else if (c.isPlayer && !inActiveChain && (c.cds.parkour || 0) > 0 && (c.jumpWarnCd || 0) <= 0) {
-      const checkPerch = MOBA && MOBA.findNextParkourPerch(
-        c, aimX ?? mouse.worldX, aimY ?? mouse.worldY,
-        window.WORLD_TREES, WALLS, window.WORLD_ROCKS, turrets, c.lastPerchKey
-      );
+      const checkPerch = findParkourTarget(c, aimX ?? mouse.worldX, aimY ?? mouse.worldY);
       if (checkPerch) {
         c.jumpWarnCd = 1.6;
         addSfx(c.x, c.y - 46, `PARKOUR CD ${Math.ceil(c.cds.parkour)}s`, '#fbbf24', 18, 'status');
@@ -970,9 +1018,18 @@
         c.x += Math.cos(ang) * 56; c.y += Math.sin(ang) * 56;
         if (c.isPlayer && window.SFX) window.SFX.vault();
         addSfx(c.x, c.y - 38, 'PARKOUR VAULT!', '#fde047', 19, 'status');
+      } else if ((c.groundZ || 0) >= 18) {
+        // Perch dismount leap forward toward cursor when no next perch is in range
+        const ang = Math.atan2((aimY ?? mouse.worldY) - c.y, (aimX ?? mouse.worldX) - c.x);
+        c.angle = ang;
+        c.x += Math.cos(ang) * 46;
+        c.y += Math.sin(ang) * 46;
+        pushOutOfWalls(c, c.r);
+        c.vz = 380;
+        if (c.isPlayer && window.SFX) window.SFX.jump();
       } else {
-        // Low normal ground hop (peak ~47u — NEVER bypasses turret-climb cooldown!)
-        c.vz = 330;
+        // Crisp normal ground hop (peak ~63u — clears low boulders/logs/crates, NEVER bypasses turret-climb cooldown!)
+        c.vz = 380;
         if (c.isPlayer && window.SFX) window.SFX.jump();
       }
       emitVFX('parkour_land', c.x, c.y, { z: c.groundZ || 0, life: 0.32 });
@@ -2260,7 +2317,7 @@
     }
 
     const ab = c.def.abilities[slot]; if (!ab) return;
-    if ((c.trapped || 0) > 0 && ((c.def.id === 'jb' && slot === 'q') || (c.def.id === 'uncle_lu' && slot === 'w') || (c.def.id === 'demon' && slot === 'w') || (c.def.id === 'ultra' && slot === 'e'))) {
+    if ((c.trapped || 0) > 0 && ab.shape === 'dash') {
       if (c.isPlayer) addSfx(c.x, c.y - 34, 'TRAPPED! DASH BLOCKED', '#4ade80', 15);
       return;
     }
@@ -2349,18 +2406,36 @@
 
     if (c.def.id === 'jb') {
       if (slot === 'q') {
-        const ox = c.x, oy = c.y, d = Math.min(315, Math.hypot(tx - c.x, ty - c.y));
+        const ox = c.x, oy = c.y, d = Math.min(320, Math.hypot(tx - c.x, ty - c.y));
         c.x += Math.cos(ang) * d; c.y += Math.sin(ang) * d; pushOutOfWalls(c, c.r);
         c.smearTimer = 0.24; emitVFX('dash_afterimage', ox, oy, { z: c.z || 0, color: '#facc15', life: 0.42 });
         emitVFX('jb_q', ox, oy, { tx: c.x, ty: c.y, angle: ang, life: 0.45 });
-        targets.forEach((t) => { if (dist(c, t) < 130) { applyAbilityHit(c, t, 'q', 84 * scale, 'physical', physOpts); t.ledgerMark = 6; if (t.def) applyCCTracked(c, t, 'stun', 0.55); } });
+        targets.forEach((t) => {
+          const l2 = Math.max(1, (c.x - ox) ** 2 + (c.y - oy) ** 2);
+          const u = clamp(((t.x - ox) * (c.x - ox) + (t.y - oy) * (c.y - oy)) / l2, 0, 1);
+          if (Math.hypot(t.x - (ox + u * (c.x - ox)), t.y - (oy + u * (c.y - oy))) < 74) {
+            applyAbilityHit(c, t, 'q', 84 * scale, 'physical', physOpts); t.ledgerMark = 6;
+            if (t.def) applyCCTracked(c, t, 'stun', 0.5);
+          }
+        });
       } else if (slot === 'w') {
-        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 840, vy: Math.sin(ang) * 840, projStyle: 'monowire', owner: c, team: c.team, abSlot: 'w', dmg: 76 * scale, dmgType: 'physical', color: c.def.accent, r: 28, pierce: true, hitSet: new Set(), trapOnHit: 1.1, markLedger: true, life: 0.72, maxLife: 0.72 });
+        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 840, vy: Math.sin(ang) * 840, projStyle: 'monowire', owner: c, team: c.team, abSlot: 'w', dmg: 76 * scale, dmgType: 'physical', color: c.def.accent, r: 27, pierce: true, hitSet: new Set(), trapOnHit: 1.1, pullFrac: 0.30, markLedger: true, life: 0.72, maxLife: 0.72 });
         emitVFX('jb_w', c.x, c.y, { life: 0.35 });
       } else if (slot === 'e') {
         let count = 0;
-        targets.forEach((t) => { if (t.ledgerMark > 0) { t.ledgerMark = 0; count++; emitVFX('jb_e', t.x, t.y, { life: 0.55 }); applyAbilityHit(c, t, 'e', 102 * scale, 'magic', spellOpts); } });
-        if (count > 0) c.overdrive = Math.max(c.overdrive, 2.2); else addSfx(c.x, c.y - 20, 'NO MARKS', '#d6c39c', 13);
+        targets.forEach((t) => {
+          if (t.ledgerMark > 0 && dist(c, t) <= 680) {
+            t.ledgerMark = 0; count++;
+            const execMult = t.maxHp > 0 && (t.hp / t.maxHp) < 0.50 ? 1.32 : 1.0;
+            emitVFX('jb_e', t.x, t.y, { life: 0.55 });
+            applyAbilityHit(c, t, 'e', 102 * scale * execMult, 'magic', spellOpts);
+          }
+        });
+        if (count > 0) {
+          c.overdrive = Math.max(c.overdrive, 2.4);
+          c.cds.q = Math.max(0, (c.cds.q || 0) - 1.5 * count);
+          if (c.isPlayer) addSfx(c.x, c.y - 42, `OVERCLOCK ×${count}!`, '#22d3ee', 17, 'status');
+        } else addSfx(c.x, c.y - 20, 'NO MARKS', '#d6c39c', 13);
       } else if (slot === 'r') {
         c.vz = Math.max(c.vz || 0, 320); c.overdrive = Math.max(c.overdrive, 5.5); invertCanvas = 0.65; impactFlash = 0.16; screenShake = 14; c.cds.q = 0;
         if (c.isPlayer) addSfx(c.x, c.y - 54, 'SANDEVISTAN INJECTED!', '#22d3ee', 20, 'status');
@@ -2369,189 +2444,368 @@
       }
     } else if (c.def.id === 'abu') {
       if (slot === 'q') {
-        const gx = c.x + Math.cos(ang) * Math.min(365, Math.hypot(tx - c.x, ty - c.y)), gy = c.y + Math.sin(ang) * Math.min(365, Math.hypot(tx - c.x, ty - c.y));
-        emitVFX('abu_q', gx, gy, { r: 165, life: 0.78 });
-        targets.forEach((t) => { if (dist({ x: gx, y: gy }, t) < 165 && !(t.def && (t.z || 0) >= 26)) { applyAbilityHit(c, t, 'q', 88 * scale, 'magic', spellOpts); if (t.def) { t.vz = 340; applyCCTracked(c, t, 'stun', 0.75); } } else if (t.isPlayer && dist({ x: gx, y: gy }, t) < 165) addSfx(t.x, t.y - 38, 'DODGED!', '#67e8f9', 16, 'status'); });
+        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900, projStyle: 'royal_bolt', owner: c, team: c.team, abSlot: 'q', dmg: 88 * scale, dmgType: 'magic', color: c.def.accent, r: 30, pierce: true, hitSet: new Set(), bonusVsMarked: 1.25, trapOnHit: 0.85, markLedger: true, life: 0.62, maxLife: 0.62 });
+        emitVFX('abu_q', c.x + Math.cos(ang) * Math.min(260, Math.hypot(tx - c.x, ty - c.y)), c.y + Math.sin(ang) * Math.min(260, Math.hypot(tx - c.x, ty - c.y)), { r: 120, life: 0.65 });
       } else if (slot === 'w') {
-        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 820, vy: Math.sin(ang) * 820, projStyle: 'royal_bolt', owner: c, team: c.team, abSlot: 'w', dmg: 84 * scale, dmgType: 'magic', color: c.def.accent, r: 28, pierce: true, hitSet: new Set(), trapOnHit: 1.1, life: 0.74, maxLife: 0.74 });
-        c.shield += 70 + 32 * rank; emitVFX('abu_w', c.x, c.y, { life: 0.35 });
+        const nearChamps = champions.filter((e) => e.team !== c.team && e.respawn <= 0 && dist(c, e) <= 260).length;
+        c.shield += 130 + 35 * rank + nearChamps * 45;
+        emitVFX('abu_w', c.x, c.y, { r: 200, life: 0.55 });
+        targets.forEach((t) => { if (dist(c, t) < 200) { applyAbilityHit(c, t, 'w', 80 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'stun', 0.65); } });
       } else if (slot === 'e') {
-        const ex = c.x + Math.cos(ang) * 95, ey = c.y + Math.sin(ang) * 95;
-        effigies.push({ x: ex, y: ey, r: 18, team: c.team, owner: c, hp: 200, maxHp: 200, life: 8.0, fireCd: 0.60, color: c.def.accent });
-        emitVFX('abu_e', ex, ey, { life: 0.55 });
+        effigies.push({ x: tx, y: ty, r: 18, team: c.team, owner: c, hp: 220, maxHp: 220, life: 8.0, fireCd: 0.45, color: c.def.accent });
+        emitVFX('abu_e', tx, ty, { r: 135, life: 0.65 });
+        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 135) applyAbilityHit(c, t, 'e', 64 * scale, 'magic', spellOpts); });
       } else if (slot === 'r') {
-        impactFlash = 0.14; screenShake = 11;
-        zones.push({ x: tx, y: ty, r: 225, color: c.def.accent, life: 4.0, maxLife: 4.0, pullBorder: true, trapZone: true, allyDmgAura: true, owner: c });
-        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 225) { applyAbilityHit(c, t, 'r', 140 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'trapped', 1.4); } });
-        emitVFX('abu_r', tx, ty, { r: 225, life: 4.0 });
+        impactFlash = 0.16; screenShake = 14;
+        c.shield += 280 + 60 * rank;
+        c.overdrive = Math.max(c.overdrive, 6.0);
+        zones.push({ x: c.x, y: c.y, r: 270, color: '#f0be42', life: 5.5, maxLife: 5.5, pullBorder: true, dotDps: 44 * scale, dotTick: 0.5, drainOwner: true, followOwner: true, owner: c });
+        targets.forEach((t) => { if (dist(c, t) < 270) { applyAbilityHit(c, t, 'r', 155 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'stun', 0.85); } });
+        emitVFX('abu_r', c.x, c.y, { r: 270, life: 4.5 });
+        if (c.isPlayer) addSfx(c.x, c.y - 54, 'FOR I AM ABU!', '#fde047', 24, 'status');
       }
     } else if (c.def.id === 'uncle_lu') {
       if (slot === 'q') {
-        const volleyHits = new Map();
-        [-0.22, 0, 0.22].forEach((off) => {
-          const wa = ang + off;
-          projectiles.push({ x: c.x, y: c.y, vx: Math.cos(wa) * 780, vy: Math.sin(wa) * 780, projStyle: 'code_wave', owner: c, team: c.team, abSlot: 'q', dmg: 82 * scale, dmgType: 'magic', color: c.def.accent, r: 26, pierce: true, hitSet: new Set(), volleyHits, life: 0.72, maxLife: 0.72 });
-        });
-        emitVFX('lu_q', c.x, c.y, { angle: ang, tx, ty, life: 0.6 });
+        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 860, vy: Math.sin(ang) * 860, speed: 860, projStyle: 'code_wave', owner: c, team: c.team, abSlot: 'q', dmg: 74 * scale, dmgType: 'magic', color: c.def.accent, r: 30, pierce: true, boomerang: true, hitSet: new Set(), life: 1.24, maxLife: 1.24 });
+        emitVFX('lu_q', c.x, c.y, { angle: ang, tx, ty, life: 0.55 });
       } else if (slot === 'w') {
-        const ox = c.x, oy = c.y; c.vz = Math.max(c.vz || 0, 260);
-        c.x += Math.cos(ang) * 175; c.y += Math.sin(ang) * 175; pushOutOfWalls(c, c.r);
-        emitVFX('dash_afterimage', ox, oy, { z: c.z || 0, color: '#22d3ee', life: 0.36 });
-        emitVFX('lu_w', ox, oy, { life: 0.7 });
-        targets.forEach((t) => { if (dist({ x: ox, y: oy }, t) < 155) { applyAbilityHit(c, t, 'w', 86 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'trapped', 1.2); } });
+        emitVFX('lu_w', tx, ty, { r: 145, life: 0.72 });
+        zones.push({
+          x: tx, y: ty, r: 145, color: '#38d9f5', life: 1.65, maxLife: 1.65,
+          delayedBoom: true, boomAt: 1.0, owner: c,
+          onBoom: () => {
+            emitVFX('lu_w', tx, ty, { r: 145, life: 0.6 });
+            getDamageableTargets(c.team).forEach((t) => {
+              if (t.hp > 0 && t.respawn <= 0 && dist({ x: tx, y: ty }, t) < 155) {
+                if (t.def) { t.x = lerp(t.x, tx, 0.55); t.y = lerp(t.y, ty, 0.55); pushOutOfWalls(t, t.r); applyCCTracked(c, t, 'trapped', 1.25); }
+                applyAbilityHit(c, t, 'w', 88 * scale, 'magic', spellOpts);
+              }
+            });
+          }
+        });
       } else if (slot === 'e') {
-        emitVFX('lu_e', c.x, c.y, { r: 205, life: 0.6 });
-        targets.forEach((t) => { if (dist(c, t) < 205 && !(t.def && (t.z || 0) >= 26)) { applyAbilityHit(c, t, 'e', 94 * scale, 'magic', spellOpts); if (t.def) { t.vz = 320; applyCCTracked(c, t, 'stun', 0.85); } } else if (t.isPlayer && dist(c, t) < 205) addSfx(t.x, t.y - 38, 'DODGED!', '#67e8f9', 16, 'status'); });
+        const ox = c.x, oy = c.y; c.vz = Math.max(c.vz || 0, 260);
+        c.x += Math.cos(ang) * 220; c.y += Math.sin(ang) * 220; pushOutOfWalls(c, c.r);
+        c.shield += 95 + 25 * rank;
+        effigies.forEach((ef) => { if (ef.owner === c) ef.fireCd = 0; });
+        emitVFX('dash_afterimage', ox, oy, { z: c.z || 0, color: '#38d9f5', life: 0.36 });
+        emitVFX('lu_e', c.x, c.y, { r: 170, life: 0.58 });
+        targets.forEach((t) => { if (dist(c, t) < 170 && !(t.def && (t.z || 0) >= 26)) { applyAbilityHit(c, t, 'e', 92 * scale, 'magic', spellOpts); if (t.def) { t.vz = 280; applyCCTracked(c, t, 'stun', 0.75); } } });
       } else if (slot === 'r') {
-        c.overdrive = 7.0; c.cds.q = 0; impactFlash = 0.12; screenShake = 11; emitVFX('lu_r', c.x, c.y, { life: 1.5 });
+        impactFlash = 0.16; screenShake = 13;
+        c.overdrive = 6.0; c.cds.q = 0;
+        for (let di = 0; di < 3; di++) {
+          const da = ang + (di * Math.PI * 2) / 3;
+          effigies.push({
+            x: clamp(tx + Math.cos(da) * 115, 60, WORLD.w - 60),
+            y: clamp(ty + Math.sin(da) * 115, 60, WORLD.h - 60),
+            r: 16, team: c.team, owner: c, hp: 220, maxHp: 220,
+            life: 7.5, fireCd: 0.25, isClaudeDrone: true,
+            dmg: Math.round(38 * scale), color: '#38d9f5'
+          });
+        }
+        zones.push({ x: tx, y: ty, r: 240, color: '#38d9f5', life: 4.5, maxLife: 4.5, dotDps: 36 * scale, dotTick: 0.5, trapZone: true, owner: c });
+        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 240) applyAbilityHit(c, t, 'r', 95 * scale, 'magic', spellOpts); });
+        emitVFX('lu_r', tx, ty, { r: 240, life: 2.2 });
+        if (c.isPlayer) addSfx(tx, ty - 54, 'CLAUDE TAKEOVER!', '#38d9f5', 24, 'status');
       }
     } else if (c.def.id === 'icy_bur') {
       if (slot === 'q') {
-        const volleyHits = new Map();
-        // Bruiser melee axe cleave + short-range frost shard cone!
         targets.forEach((t) => {
-          if (dist(c, t) <= 135) {
-            applyAbilityHit(c, t, 'q', 82 * scale, 'physical', spellOpts);
-            if (t.def) applyCCTracked(c, t, 'trapped', 0.55);
+          if (dist(c, t) <= 130) {
+            applyAbilityHit(c, t, 'q', 84 * scale, 'physical', physOpts);
+            if (t.def) { t.brittle = 3.0; applyCCTracked(c, t, 'trapped', 0.55); }
           }
         });
-        [-0.32, -0.16, 0, 0.16, 0.32].forEach((off) => {
-          const fa = ang + off;
-          projectiles.push({ x: c.x, y: c.y, vx: Math.cos(fa) * 940, vy: Math.sin(fa) * 940, projStyle: 'frost_arrow', owner: c, team: c.team, abSlot: 'q', dmg: 58 * scale, dmgType: 'physical', color: c.def.accent, r: 18, hitSet: new Set(), volleyHits, trapOnHit: 0.5, applyBrittle: true, life: 0.44, maxLife: 0.44 });
-        });
-        emitVFX('icy_q', c.x + Math.cos(ang) * 70, c.y + Math.sin(ang) * 70, { r: 120, life: 0.45 });
+        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 920, vy: Math.sin(ang) * 920, projStyle: 'frost_arrow', owner: c, team: c.team, abSlot: 'q', dmg: 84 * scale, dmgType: 'physical', color: c.def.accent, r: 28, pierce: true, hitSet: new Set(), trapOnHit: 0.7, applyBrittle: true, refundOnChamp: 1.4, life: 0.52, maxLife: 0.52 });
+        emitVFX('icy_q', c.x + Math.cos(ang) * 70, c.y + Math.sin(ang) * 70, { angle: ang, r: 120, life: 0.45 });
       } else if (slot === 'w') {
-        emitVFX('icy_w', tx, ty, { r: 145, life: 0.95 });
-        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 145) { applyAbilityHit(c, t, 'w', 90 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'trapped', 1.3); } });
-      } else if (slot === 'e') {
-        // Melee Viking Leap: vault FORWARD slamming both frost axes down!
-        c.animAction = 'cast_burst'; c.animMax = 0.32; c.animTimer = 0.32;
-        c.vz = Math.max(c.vz || 0, 320); c.vaultSpin = 0.9;
-        c.x += Math.cos(ang) * 185; c.y += Math.sin(ang) * 185; pushOutOfWalls(c, c.r);
+        emitVFX('icy_w', tx, ty, { r: 130, life: 1.2 });
+        zones.push({ x: tx, y: ty, r: 130, color: '#7be6fa', life: 3.5, maxLife: 3.5, pushBarrier: true, owner: c });
         targets.forEach((t) => {
-          if (dist(c, t) <= 135) {
-            applyAbilityHit(c, t, 'e', 92 * scale, 'physical', spellOpts);
-            if (t.def) applyCCTracked(c, t, 'stun', 0.6);
+          if (dist({ x: tx, y: ty }, t) < 135) {
+            const shatter = (t.brittle || 0) > 0 || (t.trapped || 0) > 0;
+            applyAbilityHit(c, t, 'w', 88 * scale * (shatter ? 1.28 : 1.0), 'magic', spellOpts);
+            if (t.def) {
+              const pa = Math.atan2(t.y - ty, t.x - tx);
+              t.x = tx + Math.cos(pa) * 96; t.y = ty + Math.sin(pa) * 96; pushOutOfWalls(t, t.r);
+              if (shatter) applyCCTracked(c, t, 'stun', 0.75);
+              else applyCCTracked(c, t, 'trapped', 0.85);
+            }
           }
         });
-        damageWorldStructureInRadius(c.x, c.y, 135, 110, c.x, c.y, { isAbility: true });
+      } else if (slot === 'e') {
+        c.animAction = 'cast_burst'; c.animMax = 0.32; c.animTimer = 0.32;
+        c.vz = Math.max(c.vz || 0, 300); c.vaultSpin = 0.9;
+        c.x += Math.cos(ang) * 255; c.y += Math.sin(ang) * 255; pushOutOfWalls(c, c.r);
+        let hitChamp = false;
+        targets.forEach((t) => {
+          if (dist(c, t) <= 145) {
+            applyAbilityHit(c, t, 'e', 94 * scale, 'physical', physOpts);
+            if (t.def) { hitChamp = true; applyCCTracked(c, t, 'stun', 0.6); }
+          }
+        });
+        if (hitChamp) recordHeal(c, Math.round((c.maxHp - c.hp) * 0.10));
+        damageWorldStructureInRadius(c.x, c.y, 145, 110, c.x, c.y, { isAbility: true });
         emitVFX('icy_e', c.x, c.y, { angle: ang, tx: c.x, ty: c.y, life: 0.45 });
       } else if (slot === 'r') {
-        impactFlash = 0.12; zones.push({ x: c.x, y: c.y, r: 285, color: c.def.accent, life: 3.2, maxLife: 3.2, trapZone: true, dotDps: 38 * scale, dotTick: 0.5, owner: c });
-        emitVFX('icy_r', c.x, c.y, { r: 285, life: 3.2 });
-        targets.forEach((t) => { if (dist(c, t) < 285) { applyAbilityHit(c, t, 'r', 82 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'trapped', 1.2); } });
+        impactFlash = 0.16; screenShake = 13;
+        c.x = tx; c.y = ty; pushOutOfWalls(c, c.r); c.vz = 260;
+        c.shield += 240 + 50 * rank; c.overdrive = Math.max(c.overdrive, 4.5);
+        zones.push({ x: tx, y: ty, r: 235, color: '#7be6fa', life: 4.2, maxLife: 4.2, pullBorder: true, trapZone: true, dotDps: 42 * scale, dotTick: 0.5, owner: c });
+        emitVFX('icy_r', tx, ty, { r: 235, life: 4.2 });
+        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 235) { applyAbilityHit(c, t, 'r', 120 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'trapped', 1.2); } });
+        if (c.isPlayer) addSfx(tx, ty - 54, 'PUT EM IN THE COOP!', '#7be6fa', 24, 'status');
       }
     } else if (c.def.id === 'demon') {
       if (slot === 'q') {
         emitVFX('demon_q', c.x, c.y, { angle: ang, life: 0.52 });
         targets.forEach((t) => {
-          if (dist(c, t) < 315) {
+          if (dist(c, t) < 340) {
             const ta = Math.atan2(t.y - c.y, t.x - c.x);
-            if (Math.abs(Math.atan2(Math.sin(ta - ang), Math.cos(ta - ang))) < 0.85) {
-              applyAbilityHit(c, t, 'q', 86 * scale, 'physical', physOpts); if (t.def) { t.x = lerp(t.x, c.x, 0.45); t.y = lerp(t.y, c.y, 0.45); applyCCTracked(c, t, 'trapped', 1.1); }
+            if (Math.abs(Math.atan2(Math.sin(ta - ang), Math.cos(ta - ang))) < 0.72) {
+              applyAbilityHit(c, t, 'q', 86 * scale, 'physical', physOpts);
+              t.burnTimer = 2.5; t.burnDps = 20 * scale; t.burnOwner = c; if (!(t.burnTick > 0)) t.burnTick = 0.5;
+              if (t.def) { t.x = lerp(t.x, c.x, 0.52); t.y = lerp(t.y, c.y, 0.52); pushOutOfWalls(t, t.r); applyCCTracked(c, t, 'trapped', 1.0); }
             }
           }
         });
       } else if (slot === 'w') {
         const ox = c.x, oy = c.y; c.vz = Math.max(c.vz || 0, 390);
-        c.x += Math.cos(ang) * 215; c.y += Math.sin(ang) * 215; pushOutOfWalls(c, c.r);
+        c.x += Math.cos(ang) * 245; c.y += Math.sin(ang) * 245; pushOutOfWalls(c, c.r);
         emitVFX('dash_afterimage', ox, oy, { z: c.z || 0, color: '#ff6a00', life: 0.40 });
         emitVFX('demon_w', ox, oy, { tx: c.x, ty: c.y, angle: ang, life: 0.48 });
-        targets.forEach((t) => { if (dist(c, t) < 155) { applyAbilityHit(c, t, 'w', 88 * scale, 'physical', physOpts); if (t.def) applyCCTracked(c, t, 'stun', 0.5); } });
+        targets.forEach((t) => { if (dist(c, t) < 155) { applyAbilityHit(c, t, 'w', 92 * scale, 'physical', physOpts); if (t.def) { t.vz = 340; applyCCTracked(c, t, 'stun', 0.65); } } });
       } else if (slot === 'e') {
-        emitVFX('demon_e', tx, ty, { r: 168, life: 0.72 });
-        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 168 && !(t.def && (t.z || 0) >= 26)) { applyAbilityHit(c, t, 'e', 88 * scale, 'magic', spellOpts); recordHeal(c, Math.round((38 + 9 * rank) * (c.grievousTimer > 0 ? 0.6 : 1.0) * (1 + (c.healPower || 0)))); } else if (t.isPlayer && dist({ x: tx, y: ty }, t) < 168) addSfx(t.x, t.y - 38, 'DODGED!', '#67e8f9', 16, 'status'); });
+        emitVFX('demon_e', c.x, c.y, { r: 220, life: 0.72 });
+        let totalDrain = 0;
+        targets.forEach((t) => {
+          if (dist(c, t) < 220 && !(t.def && (t.z || 0) >= 26)) {
+            const bonus = ((t.trapped || 0) > 0 || (t.burnTimer || 0) > 0) ? 1.25 : 1.0;
+            const dmgAmt = 90 * scale * bonus;
+            applyAbilityHit(c, t, 'e', dmgAmt, 'magic', spellOpts);
+            totalDrain += dmgAmt * 0.45;
+          }
+        });
+        if (totalDrain > 0) recordHeal(c, Math.round(Math.min(340, totalDrain) * (c.grievousTimer > 0 ? 0.6 : 1.0) * (1 + (c.healPower || 0))));
       } else if (slot === 'r') {
-        invertCanvas = 3.2; c.overdrive = 5.0; impactFlash = 0.16; screenShake = 14;
-        emitVFX('demon_r', c.x, c.y, { r: 255, life: 1.5 });
-        targets.forEach((t) => { if (dist(c, t) < 255) { applyAbilityHit(c, t, 'r', 175 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'stun', 0.7); } });
+        invertCanvas = 3.2; c.overdrive = 5.5; c.shield += 200 + 45 * rank; impactFlash = 0.16; screenShake = 14;
+        zones.push({ x: c.x, y: c.y, r: 265, color: '#ff6b2b', life: 5.0, maxLife: 5.0, dotDps: 40 * scale, dotTick: 0.5, drainOwner: true, followOwner: true, owner: c });
+        emitVFX('demon_r', c.x, c.y, { r: 265, life: 1.8 });
+        targets.forEach((t) => { if (dist(c, t) < 265) { applyAbilityHit(c, t, 'r', 175 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'stun', 0.75); } });
       }
     } else if (c.def.id === 'ultra') {
       if (slot === 'q') {
         const empowered = (c.scorchBoost || 0) > 0;
-        if (empowered) { c.scorchBoost = 0; if (c.isPlayer) addSfx(c.x, c.y - 44, 'OVERCHARGED RAIL +30%!', '#38bdf8', 17, 'status'); }
-        const ex = c.x + Math.cos(ang) * 470, ey = c.y + Math.sin(ang) * 470;
-        emitVFX('ultra_q', c.x, c.y, { tx: ex, ty: ey, angle: ang, life: 0.44 });
+        if (empowered) { c.scorchBoost = 0; if (c.isPlayer) addSfx(c.x, c.y - 44, 'OVERCHARGED KA-RA-CHI +30%!', '#fde047', 18, 'status'); }
+        const ex = c.x + Math.cos(ang) * 580, ey = c.y + Math.sin(ang) * 580;
+        const beamW = empowered ? 78 : 64;
+        emitVFX('ultra_q', c.x, c.y, { tx: ex, ty: ey, angle: ang, life: 0.52 });
+        if (c.isPlayer) addSfx(c.x + Math.cos(ang) * 90, c.y + Math.sin(ang) * 90 - 40, 'KA-RA-CHI!', '#fde047', 20, 'status');
+        let refunded = false;
         targets.forEach((t) => {
-          const l2 = (ex - c.x) ** 2 + (ey - c.y) ** 2;
+          const l2 = Math.max(1, (ex - c.x) ** 2 + (ey - c.y) ** 2);
           const u = clamp(((t.x - c.x) * (ex - c.x) + (t.y - c.y) * (ey - c.y)) / l2, 0, 1);
-          if (Math.hypot(t.x - (c.x + u * (ex - c.x)), t.y - (c.y + u * (ey - c.y))) < 66) applyAbilityHit(c, t, 'q', 92 * scale * (empowered ? 1.30 : 1.0), 'magic', spellOpts);
+          if (Math.hypot(t.x - (c.x + u * (ex - c.x)), t.y - (c.y + u * (ey - c.y))) < beamW) {
+            const refract = (t.ledgerMark > 0 || (t.trapped || 0) > 0 || (t.gapShock || 0) > 0);
+            const mult = (empowered ? 1.30 : 1.0) * (refract ? 1.30 : 1.0);
+            applyAbilityHit(c, t, 'q', 96 * scale * mult, 'magic', spellOpts);
+            t.burnTimer = 2.5; t.burnDps = 20 * scale; t.burnOwner = c; if (!(t.burnTick > 0)) t.burnTick = 0.5;
+            if (refract && !refunded) { refunded = true; c.cds.q = Math.max(0, (c.cds.q || 0) - 1.5); }
+          }
         });
       } else if (slot === 'w') {
-        emitVFX('ultra_w', c.x, c.y, { r: 195, life: 0.52 });
-        targets.forEach((t) => { if (dist(c, t) < 195) { applyAbilityHit(c, t, 'w', 82 * scale, 'magic', spellOpts); if (t.def) { const pa = Math.atan2(t.y - c.y, t.x - c.x); t.x += Math.cos(pa) * 105; t.y += Math.sin(pa) * 105; pushOutOfWalls(t, t.r); applyCCTracked(c, t, 'trapped', 1.0); } } });
+        c.shield += 95 + 28 * rank;
+        emitVFX('ultra_w', tx, ty, { r: 135, life: 0.58 });
+        targets.forEach((t) => {
+          const d = dist({ x: tx, y: ty }, t);
+          if (d < 165) {
+            if (t.def && d >= 45) { t.x = lerp(t.x, tx, 0.42); t.y = lerp(t.y, ty, 0.42); pushOutOfWalls(t, t.r); }
+            t.ledgerMark = 4.5;
+            applyAbilityHit(c, t, 'w', 82 * scale, 'magic', spellOpts);
+            if (t.def) applyCCTracked(c, t, 'trapped', 0.95);
+          }
+        });
       } else if (slot === 'e') {
-        const ox = c.x, oy = c.y; c.vz = Math.max(c.vz || 0, 380); c.scorchBoost = 4.0;
+        const ox = c.x, oy = c.y; c.vz = Math.max(c.vz || 0, 320); c.scorchBoost = 4.5;
+        c.overdrive = Math.max(c.overdrive, 1.8);
         c.x += Math.cos(ang) * 265; c.y += Math.sin(ang) * 265; pushOutOfWalls(c, c.r);
         emitVFX('dash_afterimage', ox, oy, { z: c.z || 0, color: '#38bdf8', life: 0.38 });
         emitVFX('ultra_e', ox, oy, { tx: c.x, ty: c.y, angle: ang, life: 0.5 });
-        targets.forEach((t) => { if (dist({ x: ox, y: oy }, t) < 135) applyAbilityHit(c, t, 'e', 82 * scale, 'magic', spellOpts); });
+        targets.forEach((t) => {
+          const l2 = Math.max(1, (c.x - ox) ** 2 + (c.y - oy) ** 2);
+          const u = clamp(((t.x - ox) * (c.x - ox) + (t.y - oy) * (c.y - oy)) / l2, 0, 1);
+          if (Math.hypot(t.x - (ox + u * (c.x - ox)), t.y - (oy + u * (c.y - oy))) < 82) applyAbilityHit(c, t, 'e', 78 * scale, 'magic', spellOpts);
+        });
       } else if (slot === 'r') {
-        impactFlash = 0.18; screenShake = 15; emitVFX('ultra_r', tx, ty, { r: 245, life: 1.0 });
-        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 245) { if (t.def) { t.x = lerp(t.x, tx, 0.7); t.y = lerp(t.y, ty, 0.7); applyCCTracked(c, t, 'stun', 0.9); } applyAbilityHit(c, t, 'r', 180 * scale, 'magic', spellOpts); } });
+        const ox = c.x, oy = c.y;
+        const fx = Math.cos(ang), fy = Math.sin(ang);
+        const px = -fy, py = fx;
+        impactFlash = 0.18; screenShake = 15;
+        targets.forEach((t) => {
+          if (dist({ x: ox, y: oy }, t) <= 440) {
+            const ta = Math.atan2(t.y - oy, t.x - ox);
+            if (Math.abs(Math.atan2(Math.sin(ta - ang), Math.cos(ta - ang))) <= 0.68) {
+              applyAbilityHit(c, t, 'r', 165 * scale, 'magic', spellOpts);
+              if (t.def) {
+                t.x += fx * 260; t.y += fy * 260; pushOutOfWalls(t, t.r);
+                t.gapShock = 4.0;
+                applyCCTracked(c, t, 'stun', 0.7);
+              }
+            }
+          }
+        });
+        c.x -= fx * 85; c.y -= fy * 85; pushOutOfWalls(c, c.r); c.vz = 240;
+        const midX = ox + fx * 165, midY = oy + fy * 165;
+        zones.push({
+          x: midX, y: midY, r: 210, color: '#fde047', life: 4.0, maxLife: 4.0,
+          pushBarrier: true, dotDps: 36 * scale, dotTick: 0.5, scale, owner: c,
+          barrierLine: {
+            ax: midX - px * 195, ay: midY - py * 195,
+            bx: midX + px * 195, by: midY + py * 195,
+            nx: fx, ny: fy, halfThick: 34
+          }
+        });
+        emitVFX('ultra_r', midX, midY, { r: 220, angle: ang, tx: midX + px * 195, ty: midY + py * 195, life: 1.6 });
+        if (c.isPlayer) addSfx(midX, midY - 52, 'MIND THE GAP!', '#fde047', 24, 'status');
       }
     } else if (c.def.id === 'smoke') {
       if (slot === 'q') {
-        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, projStyle: 'smoke_ribbon', owner: c, team: c.team, abSlot: 'q', dmg: 86 * scale, dmgType: 'magic', color: c.def.accent, r: 34, pierce: true, hitSet: new Set(), applyBurnDps: 22, life: 0.85, maxLife: 0.85 });
+        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 780, vy: Math.sin(ang) * 780, projStyle: 'smoke_ribbon', owner: c, team: c.team, abSlot: 'q', dmg: 86 * scale, dmgType: 'magic', color: c.def.accent, r: 32, pierce: true, hitSet: new Set(), applyBurnDps: 24, bonusVsMarked: 1.30, consumeMark: true, life: 0.80, maxLife: 0.80 });
         emitVFX('smoke_q', c.x, c.y, { tx, ty, angle: ang, life: 0.8 });
       } else if (slot === 'w') {
-        emitVFX('smoke_w', tx, ty, { r: 155, life: 0.65 });
-        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 155) { applyAbilityHit(c, t, 'w', 90 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'trapped', 1.2); } });
+        emitVFX('smoke_w', tx, ty, { r: 165, life: 0.72 });
+        zones.push({ x: tx, y: ty, r: 165, color: '#c59df7', life: 3.2, maxLife: 3.2, trapZone: true, dotDps: 30 * scale, dotTick: 0.5, owner: c });
+        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 165) { t.ledgerMark = 5.5; applyAbilityHit(c, t, 'w', 84 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'trapped', 1.0); } });
       } else if (slot === 'e') {
-        c.invis = 1.75; c.overdrive = Math.max(c.overdrive, 1.75); emitVFX('smoke_e', c.x, c.y, { life: 1.4 });
+        const ox = c.x, oy = c.y;
+        effigies.push({ x: ox, y: oy, r: 18, team: c.team, owner: c, hp: 140, maxHp: 140, life: 1.6, fireCd: 99, isDecoy: true, dmg: Math.round(72 * scale), color: '#c59df7' });
+        c.x += Math.cos(ang) * 230; c.y += Math.sin(ang) * 230; pushOutOfWalls(c, c.r);
+        c.invis = 1.8; c.overdrive = Math.max(c.overdrive, 1.8);
+        emitVFX('smoke_e', ox, oy, { life: 1.2 });
       } else if (slot === 'r') {
-        impactFlash = 0.12; screenShake = 10; emitVFX('smoke_r', tx, ty, { r: 245, life: 2.6 });
-        c.x = tx; c.y = ty; pushOutOfWalls(c, c.r);
-        zones.push({ x: tx, y: ty, r: 225, color: '#c084fc', life: 2.4, maxLife: 2.4, dotDps: 38 * scale, dotTick: 0.5, trapZone: true, owner: c });
-        targets.forEach((t) => { if (dist(c, t) < 225) { applyAbilityHit(c, t, 'r', 120 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'trapped', 1.0); } });
+        impactFlash = 0.16; screenShake = 14;
+        const cxZ = c.x + Math.cos(ang) * 190, cyZ = c.y + Math.sin(ang) * 190;
+        zones.push({ x: cxZ, y: cyZ, r: 185, color: '#d97706', life: 2.6, maxLife: 2.6, dotDps: 36 * scale, dotTick: 0.5, trapZone: true, owner: c });
+        emitVFX('smoke_r', c.x, c.y, { angle: ang, r: 245, life: 2.2 });
+        targets.forEach((t) => {
+          if (dist(c, t) <= 430) {
+            const ta = Math.atan2(t.y - c.y, t.x - c.x);
+            if (Math.abs(Math.atan2(Math.sin(ta - ang), Math.cos(ta - ang))) <= 0.68) {
+              applyAbilityHit(c, t, 'r', 160 * scale, 'magic', spellOpts);
+              if (t.def) {
+                applyCCTracked(c, t, 'stun', 1.35);
+                targets.forEach((st) => {
+                  if (st !== t && st.hp > 0 && st.respawn <= 0 && dist(t, st) <= 135) {
+                    dealDamage(c, st, 55 * scale, true, { dmgType: 'magic' });
+                  }
+                });
+              }
+            }
+          }
+        });
+        if (c.isPlayer) addSfx(c.x, c.y - 54, 'FACE OF CLAY!', '#c59df7', 24, 'status');
       }
     } else if (c.def.id === 'jay_money') {
       if (slot === 'q') {
-        const volleyHits = new Map();
-        [-0.22, 0, 0.22].forEach((off) => {
-          const wa = ang + off;
-          projectiles.push({ x: c.x, y: c.y, vx: Math.cos(wa) * 860, vy: Math.sin(wa) * 860, projStyle: 'royal_bolt', owner: c, team: c.team, abSlot: 'q', dmg: 80 * scale, dmgType: 'physical', color: '#10b981', r: 26, pierce: true, hitSet: new Set(), volleyHits, life: 0.72, maxLife: 0.72 });
-        });
+        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 1060, vy: Math.sin(ang) * 1060, projStyle: 'royal_bolt', owner: c, team: c.team, abSlot: 'q', dmg: 88 * scale, dmgType: 'physical', color: '#10b981', r: 24, pierce: true, stopOnChamp: true, ricochetCount: 2, bonusVsMarked: 1.30, consumeMark: true, goldOnHit: 20, hitSet: new Set(), life: 0.62, maxLife: 0.62 });
         emitVFX('jm_q', c.x, c.y, { angle: ang, tx, ty, life: 0.5 });
       } else if (slot === 'w') {
-        emitVFX('jm_w', tx, ty, { r: 155, life: 0.72 });
-        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 155) { applyAbilityHit(c, t, 'w', 92 * scale, 'physical', physOpts); if (t.def) applyCCTracked(c, t, 'stun', 0.75); } });
+        emitVFX('jm_w', tx, ty, { r: 150, life: 0.72 });
+        zones.push({
+          x: tx, y: ty, r: 150, color: '#fbbf24', life: 1.0, maxLife: 1.0,
+          delayedBoom: true, boomAt: 0.55, owner: c,
+          onBoom: () => {
+            emitVFX('jm_w', tx, ty, { r: 150, life: 0.65 });
+            getDamageableTargets(c.team).forEach((t) => {
+              if (t.hp > 0 && t.respawn <= 0 && dist({ x: tx, y: ty }, t) < 150) {
+                t.ledgerMark = 6;
+                applyAbilityHit(c, t, 'w', 90 * scale, 'physical', physOpts);
+                if (t.def) {
+                  applyCCTracked(c, t, 'stun', 0.75);
+                  c.gold += 35;
+                  if (c.isPlayer) addSfx(t.x, t.y - 42, '+35g', '#fbbf24', 15);
+                }
+              }
+            });
+          }
+        });
       } else if (slot === 'e') {
         const ox = c.x, oy = c.y;
         c.x += Math.cos(ang) * 260; c.y += Math.sin(ang) * 260; pushOutOfWalls(c, c.r);
-        c.shield += 110 + 35 * rank;
+        c.shield += 115 + 35 * rank;
         emitVFX('jm_e', ox, oy, { tx: c.x, ty: c.y, angle: ang, life: 0.48 });
-        targets.forEach((t) => { if (dist(c, t) < 115) applyAbilityHit(c, t, 'e', 76 * scale, 'physical', physOpts); });
+        targets.forEach((t) => { if (dist(c, t) < 115) applyAbilityHit(c, t, 'e', 74 * scale, 'physical', physOpts); });
+        const dartTargets = targets.filter((t) => t.hp > 0 && t.respawn <= 0 && dist(c, t) <= 380).sort((a, b) => dist(c, a) - dist(c, b)).slice(0, 2);
+        dartTargets.forEach((dtg) => {
+          const da = Math.atan2(dtg.y - c.y, dtg.x - c.x);
+          projectiles.push({ x: c.x, y: c.y, vx: Math.cos(da) * 980, vy: Math.sin(da) * 980, speed: 980, projStyle: 'royal_bolt', owner: c, team: c.team, dmg: 44 * scale, dmgType: 'physical', homingTarget: dtg, color: '#fbbf24', r: 10, life: 0.75 });
+        });
       } else if (slot === 'r') {
-        impactFlash = 0.16; screenShake = 14;
-        emitVFX('jm_r', tx, ty, { r: 250, life: 1.2 });
-        zones.push({ x: tx, y: ty, r: 245, color: '#fbbf24', life: 2.6, maxLife: 2.6, dotDps: 42 * scale, dotTick: 0.5, trapZone: true, owner: c });
-        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 250) { applyAbilityHit(c, t, 'r', 175 * scale, 'physical', physOpts); if (t.def) applyCCTracked(c, t, 'trapped', 1.2); } });
-        if (c.isPlayer) addSfx(tx, ty - 48, 'PAYOUT TIME!', '#fde047', 22, 'status');
+        zones.push({
+          x: tx, y: ty, r: 225, color: '#fbbf24', life: 1.35, maxLife: 1.35,
+          delayedBoom: true, boomAt: 0.80, owner: c,
+          onBoom: () => {
+            impactFlash = 0.18; screenShake = 15;
+            emitVFX('jm_r', tx, ty, { r: 225, life: 1.4 });
+            let killedChamp = false;
+            getDamageableTargets(c.team).forEach((t) => {
+              if (t.hp > 0 && t.respawn <= 0 && dist({ x: tx, y: ty }, t) < 225) {
+                const execBonus = Math.min(420, Math.max(0, t.maxHp - t.hp) * 0.28);
+                const wasAlive = t.def && t.hp > 0 && !(t.respawn > 0);
+                applyAbilityHit(c, t, 'r', 165 * scale + execBonus, 'physical', physOpts);
+                if (t.def && t.hp > 0 && !(t.respawn > 0)) applyCCTracked(c, t, 'trapped', 1.1);
+                if (wasAlive && (t.hp <= 0 || t.respawn > 0)) killedChamp = true;
+              }
+            });
+            if (killedChamp) {
+              c.gold += 150;
+              c.cds.r = (c.cds.r || 0) * 0.60;
+              if (c.isPlayer) addSfx(tx, ty - 52, 'DEAD ON ARRIVAL! +150g', '#fde047', 24, 'status');
+            } else if (c.isPlayer) {
+              addSfx(tx, ty - 52, 'DEAD ON ARRIVAL!', '#fde047', 22, 'status');
+            }
+          }
+        });
+        if (c.isPlayer) addSfx(tx, ty - 42, 'DOA LOCKED...', '#fbbf24', 18, 'status');
       }
     } else if (c.def.id === 'king_jan_un') {
       if (slot === 'q') {
         emitVFX('kju_q', c.x, c.y, { angle: ang, life: 0.5 });
         targets.forEach((t) => {
-          if (dist(c, t) < 460) {
+          if (dist(c, t) < 480) {
             const ta = Math.atan2(t.y - c.y, t.x - c.x);
             if (Math.abs(Math.atan2(Math.sin(ta - ang), Math.cos(ta - ang))) < 0.46) {
-              applyAbilityHit(c, t, 'q', 84 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'trapped', 0.9);
+              t.ledgerMark = 5.5;
+              applyAbilityHit(c, t, 'q', 84 * scale, 'magic', spellOpts);
+              if (t.def) { t.x += Math.cos(ta) * 65; t.y += Math.sin(ta) * 65; pushOutOfWalls(t, t.r); applyCCTracked(c, t, 'trapped', 0.9); }
             }
           }
         });
       } else if (slot === 'w') {
-        c.shield += 160 + 42 * rank;
-        emitVFX('kju_w', c.x, c.y, { r: 195, life: 0.58 });
-        targets.forEach((t) => { if (dist(c, t) < 195) { applyAbilityHit(c, t, 'w', 78 * scale, 'physical', physOpts); if (t.def) { t.vz = 280; applyCCTracked(c, t, 'stun', 0.65); } } });
+        c.shield += 165 + 42 * rank;
+        c.overdrive = Math.max(c.overdrive, 1.8);
+        emitVFX('kju_w', c.x, c.y, { r: 205, life: 0.58 });
+        targets.forEach((t) => { if (dist(c, t) < 205) { applyAbilityHit(c, t, 'w', 78 * scale, 'physical', physOpts); if (t.def) { t.vz = 300; applyCCTracked(c, t, 'stun', 0.65); } } });
       } else if (slot === 'e') {
-        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 780, vy: Math.sin(ang) * 780, projStyle: 'ember_orb', owner: c, team: c.team, abSlot: 'e', dmg: 88 * scale, dmgType: 'magic', color: '#ef4444', r: 30, splashR: 95, splashDmg: 45 * scale, applyBurnDps: 24, life: 0.85, maxLife: 0.85 });
+        projectiles.push({ x: c.x, y: c.y, vx: Math.cos(ang) * 780, vy: Math.sin(ang) * 780, projStyle: 'ember_orb', owner: c, team: c.team, abSlot: 'e', dmg: 90 * scale, dmgType: 'magic', color: '#ef4444', r: 30, splashR: 105, splashDmg: 50 * scale, applyBurnDps: 24, bonusVsMarked: 1.30, consumeMark: true, stunOnMark: 0.45, life: 0.85, maxLife: 0.85 });
         emitVFX('kju_e', c.x, c.y, { tx, ty, angle: ang, life: 0.5 });
       } else if (slot === 'r') {
-        impactFlash = 0.18; screenShake = 16;
-        emitVFX('kju_r', tx, ty, { r: 265, life: 1.25 });
-        targets.forEach((t) => { if (dist({ x: tx, y: ty }, t) < 265) { applyAbilityHit(c, t, 'r', 185 * scale, 'magic', spellOpts); if (t.def) applyCCTracked(c, t, 'stun', 1.0); } });
-        if (c.isPlayer) addSfx(tx, ty - 50, 'BOOM! PARADE DAY!', '#ef4444', 24, 'status');
+        zones.push({
+          x: tx, y: ty, r: 270, color: '#ef4444', life: 2.4, maxLife: 2.4,
+          dotDps: 42 * scale, dotTick: 0.5, delayedBoom: true, boomAt: 1.75, owner: c,
+          onBoom: () => {
+            impactFlash = 0.18; screenShake = 16;
+            emitVFX('kju_r', tx, ty, { r: 270, life: 1.3 });
+            getDamageableTargets(c.team).forEach((t) => {
+              if (t.hp > 0 && t.respawn <= 0 && dist({ x: tx, y: ty }, t) < 270) {
+                applyAbilityHit(c, t, 'r', 185 * scale, 'magic', spellOpts);
+                if (t.def) applyCCTracked(c, t, 'stun', 1.0);
+              }
+            });
+            if (c.isPlayer) addSfx(tx, ty - 50, 'BOOM! PARADE DAY!', '#ef4444', 24, 'status');
+          }
+        });
       }
     }
   }
@@ -3594,6 +3848,7 @@
       if (c.invis > 0) c.invis = Math.max(0, c.invis - dt);
       if (c.overdrive > 0) c.overdrive = Math.max(0, c.overdrive - dt);
       if (c.ledgerMark > 0) c.ledgerMark = Math.max(0, c.ledgerMark - dt);
+      if (c.gapShock > 0) c.gapShock = Math.max(0, c.gapShock - dt);
       if (c.smearTimer > 0) c.smearTimer = Math.max(0, c.smearTimer - dt);
       if (c.airCastTimer > 0) c.airCastTimer = Math.max(0, c.airCastTimer - dt);
       if (c.windstrideTimer > 0) c.windstrideTimer = Math.max(0, c.windstrideTimer - dt);
@@ -3723,7 +3978,8 @@
             consumeParkourCooldown(c, true);
           } else {
             c.lastPerchKey = la.perchKey;
-            c.perchLandLock = 0.04;
+            c.perchLandLock = 0;
+            c.perchGrace = 0.14;
             c.cds.jump = 0; // INSTANT jump readiness on touchdown!
             c.perchedKind = la.kind;
             if (c.parkourChainBuffered) {
@@ -3731,7 +3987,7 @@
               c.parkourChainBuffered = null;
               c.perchDecisionTimer = 0;
               triggerJumpOrParkour(c, buf.x, buf.y);
-            } else if (c.isPlayer && ['tree', 'rock', 'cliff', 'turret'].includes(la.kind)) {
+            } else if (c.isPlayer && la.kind !== 'enemy_grapple' && la.kind !== 'super_slam') {
               c.perchDecisionTimer = 1.50;
               c.perchDecisionMax = 1.50;
             }
@@ -3741,16 +3997,28 @@
           pushOutOfWalls(c, c.r);
         }
       } else {
-        c.groundZ = getSurfaceHeightAt(c.x, c.y, c.z || 0);
+        if ((c.perchGrace || 0) > 0) c.perchGrace = Math.max(0, c.perchGrace - dt);
+        const hillZ = MOBA && MOBA.sampleHillHeightWorld ? MOBA.sampleHillHeightWorld(c.x, c.y, WALLS) : 0;
+        const rawGroundZ = getSurfaceHeightAt(c.x, c.y, Math.max(c.z || 0, c.perchGrace > 0 ? (c.groundZ || 0) : 0));
+        c.groundZ = c.perchGrace > 0 ? Math.max(rawGroundZ, c.groundZ || 0) : rawGroundZ;
         if ((c.z || 0) <= 0.5 && c.groundZ <= 0.5 && (c.vz || 0) <= 0 && (c.parkourUsedThisChain || (c.parkourChain || 0) > 0)) {
           const hadChain = Boolean(c.parkourUsedThisChain);
           consumeParkourCooldown(c, false);
           if (hadChain && c.isPlayer && (c.lvl || 1) < 13) addSfx(c.x, c.y - 48, 'PARKOUR CD 30s (∞ @ LV13)', '#fbbf24', 13, 'status');
         }
-        if ((c.z || 0) > c.groundZ || (c.vz || 0) > 0) {
+        if ((c.z || 0) < c.groundZ && (c.vz || 0) <= 0) {
+          // Smoothly ride UP walkable hill slopes (FIXES walking inside hills without jumping!)
+          c.z = c.groundZ;
+          c.vz = 0;
+        } else if ((c.z || 0) > c.groundZ && (c.vz || 0) <= 0 && ((c.z || 0) - c.groundZ) <= 10 && Math.abs(c.groundZ - hillZ) <= 2) {
+          // Smoothly walk DOWN hill slopes without micro-hopping!
+          c.z = c.groundZ;
+          c.vz = 0;
+        } else if ((c.z || 0) > c.groundZ || (c.vz || 0) > 0) {
           c.lastHitPeakZ = Math.max(c.lastHitPeakZ || 0, c.z || 0);
           c.vz = (c.vz || 0) - 1150 * dt;
           c.z = (c.z || 0) + c.vz * dt;
+          if (c.z < hillZ) c.z = hillZ;
           if (c.z <= c.groundZ) {
             const hard = c.vz < -260;
             c.z = c.groundZ; c.vz = 0; c.jumpCount = 0; c.vaultSpin = 0; c.lastHitPeakZ = 0; c.plungeWindow = 0.35;
@@ -4079,6 +4347,12 @@
           jb.shield = Math.round(jb.maxHp * 0.16);
           addSfx(jb.x, jb.y - 68, 'CARAPACE SHIELD!', '#fbbf24', 15, 'status');
         }
+      }
+
+      // Keep non-guardian jungle monsters & hilltop bosses seated flush on hill terrain slopes!
+      if (!jb.isGuardianDragon && MOBA && MOBA.sampleHillHeightWorld) {
+        jb.groundZ = MOBA.sampleHillHeightWorld(jb.x, jb.y, WALLS);
+        jb.z = jb.groundZ;
       }
 
       // Tight Hit & Leash Ranges (Hilltop Guardians stay tethered strictly to their hill plateau!)
@@ -4447,6 +4721,33 @@
 
     for (let i = effigies.length - 1; i >= 0; i--) {
       const ef = effigies[i]; ef.life -= dt; ef.fireCd -= dt;
+      if (ef.isDecoy) {
+        if (ef.life <= 0) {
+          emitVFX('smoke_w', ef.x, ef.y, { r: 165, life: 0.65 });
+          getDamageableTargets(ef.team).forEach((t) => {
+            if (t.hp > 0 && t.respawn <= 0 && dist(ef, t) <= 165) {
+              dealDamage(ef.owner, t, ef.dmg || 72, true, { dmgType: 'magic' });
+              if (t.def) MOBA ? MOBA.applyCC(t, 'trapped', 0.8) : (t.trapped = Math.max(t.trapped || 0, 0.8));
+            }
+          });
+          effigies.splice(i, 1);
+        }
+        continue;
+      }
+      if (ef.isClaudeDrone) {
+        if (ef.fireCd <= 0) {
+          ef.fireCd = (ef.owner && ef.owner.overdrive > 0 && dist(ef, ef.owner) < 420) ? 0.28 : 0.48;
+          const allFoes = getEnemyUnits(ef.team);
+          const nearChamp = allFoes.find((u) => u.def && u.hp > 0 && !(u.respawn > 0) && dist(ef, u) < 360);
+          const near = nearChamp || allFoes.find((u) => u.hp > 0 && !(u.respawn > 0) && dist(ef, u) < 340);
+          if (near) {
+            const a = Math.atan2(near.y - ef.y, near.x - ef.x);
+            projectiles.push({ x: ef.x, y: ef.y, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, speed: 760, projStyle: 'code_wave', owner: ef.owner, team: ef.team, dmg: ef.dmg || 38, dmgType: 'magic', color: ef.color || '#38d9f5', r: 9, homingTarget: near, life: 0.65 });
+          }
+        }
+        if (ef.life <= 0) effigies.splice(i, 1);
+        continue;
+      }
       if (ef.fireCd <= 0) {
         ef.fireCd = 1.0;
         const near = getEnemyUnits(ef.team).find((u) => dist(ef, u) < 260);
@@ -4458,6 +4759,20 @@
 
     for (let i = projectiles.length - 1; i >= 0; i--) {
       const p = projectiles[i];
+      if (p.boomerang) {
+        if (!p.returning && p.life <= (p.maxLife || 1.2) * 0.50) {
+          p.returning = true;
+          p.hitSet = new Set();
+          p.dmg *= 1.30;
+        }
+        if (p.returning && p.owner && p.owner.respawn <= 0) {
+          const rx = p.owner.x - p.x, ry = p.owner.y - p.y;
+          if (Math.hypot(rx, ry) < 36) { projectiles.splice(i, 1); continue; }
+          const ra = Math.atan2(ry, rx);
+          const rSpd = p.speed || 840;
+          p.vx = Math.cos(ra) * rSpd; p.vy = Math.sin(ra) * rSpd;
+        }
+      }
       if (p.homingTarget && p.homingTarget.hp > 0 && !(p.homingTarget.respawn > 0)) {
         const ha = Math.atan2(p.homingTarget.y - p.y, p.homingTarget.x - p.x);
         p.vx = Math.cos(ha) * (p.speed || 900); p.vy = Math.sin(ha) * (p.speed || 900);
@@ -4482,14 +4797,27 @@
           // CRITICAL ONE-SHOT FIX: every piercing projectile hits each target AT MOST ONCE!
           if (MOBA && !MOBA.canProjectileHit(p, t)) continue;
           const vMult = MOBA ? MOBA.getVolleyMultiplier(p, t) : 1.0;
+          const markBonus = (p.bonusVsMarked && (t.ledgerMark > 0 || (t.trapped || 0) > 0)) ? p.bonusVsMarked : 1.0;
+          if (markBonus > 1 && p.consumeMark) t.ledgerMark = 0;
           if (p.abSlot && p.owner && p.owner.def) {
-            applyAbilityHit(p.owner, t, p.abSlot, p.dmg * vMult, p.dmgType || 'magic', { isTurret: Boolean(p.isTurret), isCrit: Boolean(p.isCrit) });
+            applyAbilityHit(p.owner, t, p.abSlot, p.dmg * vMult * markBonus, p.dmgType || 'magic', { isTurret: Boolean(p.isTurret), isCrit: Boolean(p.isCrit) });
           } else {
-            dealDamage(p.owner, t, p.dmg * vMult, Boolean(p.pierce || p.volleyHits), {
+            dealDamage(p.owner, t, p.dmg * vMult * markBonus, Boolean(p.pierce || p.volleyHits), {
               dmgType: p.dmgType || (p.pierce ? 'magic' : 'physical'),
               isTurret: Boolean(p.isTurret),
               isCrit: Boolean(p.isCrit)
             });
+          }
+          if (markBonus > 1 && p.stunOnMark && t.def) MOBA ? MOBA.applyCC(t, 'stun', p.stunOnMark) : (t.stun = Math.max(t.stun || 0, p.stunOnMark));
+          if (p.pullFrac && t.def && p.owner) {
+            t.x = lerp(t.x, p.owner.x, p.pullFrac); t.y = lerp(t.y, p.owner.y, p.pullFrac); pushOutOfWalls(t, t.r);
+          }
+          if (p.refundOnChamp && t.def && p.owner && p.abSlot) {
+            p.owner.cds[p.abSlot] = Math.max(0, (p.owner.cds[p.abSlot] || 0) - p.refundOnChamp);
+          }
+          if (p.goldOnHit && t.def && p.owner) {
+            p.owner.gold += p.goldOnHit;
+            if (p.owner.isPlayer) addSfx(t.x, t.y - 42, `+${p.goldOnHit}g`, '#fbbf24', 15);
           }
           if (p.applyBrittle && t.def) { t.brittle = 3.0; t.brittleDist = 0; }
           if (p.applyBurnDps && (t.def || t.homeX !== undefined)) { t.burnTimer = 2.5; t.burnDps = p.applyBurnDps; t.burnOwner = p.owner; if (!(t.burnTick > 0)) t.burnTick = 0.5; }
@@ -4497,7 +4825,7 @@
             zones.push({ x: t.x, y: t.y, r: p.splashR, color: p.color || '#f97316', life: 0.28, maxLife: 0.28 });
             getDamageableTargets(p.team).forEach((st) => {
               if (st === t || st.hp <= 0 || st.respawn > 0 || dist(t, st) > p.splashR) return;
-              dealDamage(p.owner, st, p.splashDmg || p.dmg * 0.55, true, { dmgType: p.dmgType || 'magic', isTurret: Boolean(p.isTurret) });
+              dealDamage(p.owner, st, (p.splashDmg || p.dmg * 0.55) * markBonus, true, { dmgType: p.dmgType || 'magic', isTurret: Boolean(p.isTurret) });
             });
           }
           if (p.markLedger) t.ledgerMark = 6;
@@ -4506,6 +4834,18 @@
             t.trapProcCd = p.volleyHits ? 4.5 : 0.0;
             MOBA ? MOBA.applyCC(t, 'trapped', p.trapOnHit) : (t.trapped = Math.max(t.trapped || 0, p.trapOnHit));
           }
+          if (p.ricochetCount > 0 && p.owner && (!p.stopOnChamp || t.def)) {
+            const nearFoes = getDamageableTargets(p.team)
+              .filter((rf) => rf !== t && rf.hp > 0 && rf.respawn <= 0 && dist(t, rf) <= 270)
+              .sort((a, b) => dist(t, a) - dist(t, b))
+              .slice(0, p.ricochetCount);
+            nearFoes.forEach((rf) => {
+              const ra = Math.atan2(rf.y - t.y, rf.x - t.x);
+              projectiles.push({ x: t.x, y: t.y, vx: Math.cos(ra) * 980, vy: Math.sin(ra) * 980, speed: 980, projStyle: 'royal_bolt', owner: p.owner, team: p.team, dmg: p.dmg * 0.55, dmgType: p.dmgType || 'physical', homingTarget: rf, color: p.color || '#10b981', r: 10, life: 0.55 });
+            });
+            p.ricochetCount = 0;
+          }
+          if (p.stopOnChamp && t.def) { hit = true; break; }
           if (!p.pierce) { hit = true; break; }
         }
       }
@@ -4514,11 +4854,64 @@
 
     for (let i = zones.length - 1; i >= 0; i--) {
       const z = zones[i]; z.life -= dt;
+      if (z.followOwner && z.owner && z.owner.respawn <= 0) { z.x = z.owner.x; z.y = z.owner.y; }
+      if (z.delayedBoom && !z.boomDone && z.life <= (z.boomAt || 0.05)) {
+        z.boomDone = true;
+        if (typeof z.onBoom === 'function') z.onBoom();
+      }
+      if (z.pushBarrier && z.owner) {
+        if (z.barrierLine) {
+          const bl = z.barrierLine;
+          const abx = bl.bx - bl.ax, aby = bl.by - bl.ay;
+          const l2 = Math.max(1, abx * abx + aby * aby);
+          champions.forEach((c) => {
+            if (c.team === z.owner.team || c.respawn > 0) return;
+            const u = clamp(((c.x - bl.ax) * abx + (c.y - bl.ay) * aby) / l2, 0, 1);
+            const cx = bl.ax + abx * u, cy = bl.ay + aby * u;
+            const dd = Math.hypot(c.x - cx, c.y - cy);
+            const minD = (bl.halfThick || 32) + (c.r || 18);
+            if (dd < minD) {
+              c.x = cx + bl.nx * minD; c.y = cy + bl.ny * minD;
+              pushOutOfWalls(c, c.r);
+              if ((c.trapProcCd || 0) <= 0) {
+                c.trapProcCd = 1.4;
+                dealDamage(z.owner, c, 45 * (z.scale || 1), true, { dmgType: 'magic' });
+                c.slow = Math.max(c.slow || 0, 0.35);
+                addSfx(c.x, c.y - 36, 'MIND THE GAP!', '#fde047', 14);
+              }
+            }
+          });
+        } else {
+          const rad = z.r * 0.58;
+          champions.forEach((c) => {
+            if (c.team === z.owner.team || c.respawn > 0) return;
+            const d = dist(c, z);
+            if (d < rad + (c.r || 18)) {
+              const pa = d > 0.01 ? Math.atan2(c.y - z.y, c.x - z.x) : 0;
+              c.x = z.x + Math.cos(pa) * (rad + (c.r || 18));
+              c.y = z.y + Math.sin(pa) * (rad + (c.r || 18));
+              pushOutOfWalls(c, c.r);
+            }
+          });
+        }
+      }
       if (z.pullBorder && z.owner) champions.forEach((c) => { if (c.team !== z.owner.team && c.respawn <= 0) { const d = dist(c, z); if (d > z.r - 18 && d < z.r + 32) { c.x = lerp(c.x, z.x, 0.25); c.y = lerp(c.y, z.y, 0.25); } } });
       if ((z.trapZone || z.slowZone) && z.owner) champions.forEach((c) => { if (c.team !== z.owner.team && dist(c, z) < z.r && (c.trapProcCd || 0) <= 0) { c.trapProcCd = 2.8; MOBA ? MOBA.applyCC(c, 'trapped', 0.65) : (c.trapped = Math.max(c.trapped || 0, 0.65)); } });
       if (z.dotDps && z.owner) {
         z.dotTick = (z.dotTick || 0.5) - dt;
-        if (z.dotTick <= 0) { z.dotTick += 0.5; getDamageableTargets(z.owner.team).forEach((t) => { if (t.hp > 0 && t.respawn <= 0 && dist(z, t) < z.r) dealDamage(z.owner, t, z.dotDps * 0.5, true, { dmgType: 'magic' }); }); }
+        if (z.dotTick <= 0) {
+          z.dotTick += 0.5;
+          let hitCount = 0;
+          getDamageableTargets(z.owner.team).forEach((t) => {
+            if (t.hp > 0 && t.respawn <= 0 && dist(z, t) < z.r) {
+              dealDamage(z.owner, t, z.dotDps * 0.5, true, { dmgType: 'magic' });
+              hitCount++;
+            }
+          });
+          if (z.drainOwner && hitCount > 0 && z.owner.respawn <= 0) {
+            recordHeal(z.owner, Math.round(hitCount * 24 * (1 + (z.owner.healPower || 0)) * (z.owner.grievousTimer > 0 ? 0.6 : 1)));
+          }
+        }
       }
       if (z.life <= 0) zones.splice(i, 1);
     }
@@ -4900,7 +5293,7 @@
       }
       const pkAllowed = Boolean(player.parkourUsedThisChain && (player.groundZ || 0) >= 18) || (player.cds.parkour || 0) <= 0;
       const parkourPerch = (MOBA && pkAllowed && (player.parkourChain || 0) < MOBA.getMaxParkourChain(player.lvl || 1, player.equippedBootsId === 'skyhopper_boots') && player.respawn <= 0)
-        ? MOBA.findNextParkourPerch(player, mouse.worldX, mouse.worldY, window.WORLD_TREES || [], WALLS, window.WORLD_ROCKS || [], turrets)
+        ? findParkourTarget(player, mouse.worldX, mouse.worldY)
         : null;
       const indAim = computeAbilityIndicator();
       let trackedTarget = null, trackedLead = null;

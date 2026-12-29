@@ -138,13 +138,19 @@ window.MobaEngine = (() => {
     return hasSkyhopper ? base + 2 : base;
   }
 
-  function findNextParkourPerch(caster, aimX, aimY, trees, walls, rocks, turrets, lastPerchKey) {
+  function findNextParkourPerch(caster, aimX, aimY, trees, walls, rocks, turrets, lastPerchKey, extraProps = null) {
     if (!caster) return null;
-    const dxAim = (aimX !== undefined ? aimX : caster.x) - caster.x;
-    const dyAim = (aimY !== undefined ? aimY : caster.y) - caster.y;
+    const MAX_REACH = 430;
+    const hasExplicitAim = aimX !== undefined && aimY !== undefined;
+    const rawAimX = hasExplicitAim ? aimX : (caster.x + Math.cos(caster.angle || 0) * 220);
+    const rawAimY = hasExplicitAim ? aimY : (caster.y + Math.sin(caster.angle || 0) * 220);
+    const dxAim = rawAimX - caster.x;
+    const dyAim = rawAimY - caster.y;
     const aimLen = Math.hypot(dxAim, dyAim);
     const ax = aimLen > 6 ? dxAim / aimLen : Math.cos(caster.angle || 0);
     const ay = aimLen > 6 ? dyAim / aimLen : Math.sin(caster.angle || 0);
+    const clampAimX = caster.x + ax * Math.min(aimLen, MAX_REACH);
+    const clampAimY = caster.y + ay * Math.min(aimLen, MAX_REACH);
     const canCrossRiver = Boolean(caster.canWalkWater || (caster.ascendRole === 'jungle' && caster.ascendTimer > 0));
 
     let best = null;
@@ -153,12 +159,16 @@ window.MobaEngine = (() => {
       if (key === lastPerchKey) return;
       const vx = px - caster.x, vy = py - caster.y;
       const d = Math.hypot(vx, vy);
-      if (d < 38 || d > 375) return;
+      if (d < 14 || d > MAX_REACH) return;
+      const directCursor = Math.hypot(px - rawAimX, py - rawAimY);
+      const hoveredDirectly = hasExplicitAim && directCursor <= 96;
       const dot = (vx / d) * ax + (vy / d) * ay;
-      if (dot < 0.30 && d > 155) return;
+      if (!hoveredDirectly && dot < 0.15 && d > 175) return;
       if (!canCrossRiver && (isInDeepWater(px, py) || isInDeepWater((caster.x + px) * 0.5, (caster.y + py) * 0.5))) return;
-      const distCursor = Math.hypot(px - (caster.x + ax * Math.min(aimLen, 260)), py - (caster.y + ay * Math.min(aimLen, 260)));
-      const score = distCursor * 0.65 + d * 0.35 - (kind === 'tree' ? 28 : (kind === 'turret' ? 35 : 0));
+      const distCursor = Math.hypot(px - clampAimX, py - clampAimY);
+      const score = hoveredDirectly
+        ? (directCursor * 0.55 + d * 0.12 - 140)
+        : (distCursor * 0.72 + d * 0.28 - (kind === 'tree' || kind === 'turret' ? 6 : 0));
       if (score < bestScore) {
         bestScore = score;
         best = { key, x: px, y: py, zTop, kind };
@@ -175,9 +185,11 @@ window.MobaEngine = (() => {
     if (walls) {
       for (let i = 0; i < walls.length; i++) {
         const w = walls[i];
+        if ((caster.groundZ || 0) >= 38 && caster.x >= w.x - 28 && caster.x <= w.x + w.w + 28 && caster.y >= w.y - 28 && caster.y <= w.y + w.h + 28) continue;
         const cx = clamp(caster.x + ax * 160, w.x + 30, w.x + w.w - 30);
         const cy = clamp(caster.y + ay * 160, w.y + 30, w.y + w.h - 30);
-        consider(`wall_${i}`, cx, cy, 58, 'cliff');
+        const cliffZ = Math.max(24, Math.round(sampleHillHeightWorld(cx, cy, walls)));
+        consider(`wall_${i}`, cx, cy, cliffZ, 'cliff');
       }
     }
     if (rocks) {
@@ -190,6 +202,13 @@ window.MobaEngine = (() => {
       for (let i = 0; i < turrets.length; i++) {
         const t = turrets[i];
         if (t && t.hp > 0) consider(`turret_${i}`, t.x, t.y, 98, 'turret');
+      }
+    }
+    if (extraProps) {
+      for (let i = 0; i < extraProps.length; i++) {
+        const pr = extraProps[i];
+        if (!pr) continue;
+        consider(pr.key || `prop_${i}`, pr.x, pr.y, pr.zTop || 30, pr.kind || 'prop');
       }
     }
     return best;

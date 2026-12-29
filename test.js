@@ -149,6 +149,29 @@ assert.strictEqual(MobaEngine.damageTree(tree, 80, 1400, 1200), true);
 assert.strictEqual(tree.state, 'falling');
 assert.ok(MobaEngine.findNextParkourPerch({ x: 1400, y: 1200, z: 0 }, 1600, 1200, [tree], [], [], []) === null, 'Must skip fallen/falling trees for parkour');
 
+// 9b. Validate close-range perch lock, all-object extraProps hover priority & hill self-skip
+const nearTree = { id: 42, x: 1024, y: 1800, r: 14, canopyR: 34, zTop: 68, kind: 'oak', state: 'standing' };
+const closeLock = MobaEngine.findNextParkourPerch({ x: 1000, y: 1800, z: 0, groundZ: 0 }, 1030, 1800, [nearTree], [], [], [], null);
+assert.ok(closeLock && closeLock.key === 'tree_42', 'Must lock close-range tree perch at d=24 (<38)');
+const extraStatue = { key: 'statue_1', x: 1180, y: 1800, zTop: 84, kind: 'statue' };
+const statueLock = MobaEngine.findNextParkourPerch({ x: 1000, y: 1800, z: 0, groundZ: 0 }, 1185, 1805, [nearTree], [], [], [], null, [extraStatue]);
+assert.ok(statueLock && statueLock.key === 'statue_1', 'Must prioritize hovered extraProps statue over nearby tree');
+const hillSkip = MobaEngine.findNextParkourPerch({ x: 1330, y: 910, z: 56, groundZ: 56 }, 1390, 910, [], sampleWalls, [], [], null);
+assert.strictEqual(hillSkip, null, 'Must skip self-hill wall_0 when already perched/standing on top of it');
+
+// 9c. Validate redesigned signature ability names & 40/40 global uniqueness
+const byId = Object.fromEntries(CHAMPIONS.map((c) => [c.id, c]));
+assert.strictEqual(byId.ultra.abilities.q.name, 'Ka-Ra-Chi');
+assert.strictEqual(byId.ultra.abilities.r.name, 'Mind the Gap');
+assert.strictEqual(byId.abu.abilities.r.name, 'For I Am Abu');
+assert.strictEqual(byId.uncle_lu.abilities.r.name, 'CLAUDE TAKEOVER');
+assert.strictEqual(byId.icy_bur.abilities.r.name, 'Put Em In The Coop');
+assert.strictEqual(byId.smoke.abilities.r.name, 'FACE OF CLAY');
+assert.strictEqual(byId.jay_money.abilities.r.name, 'DEAD ON ARRIVAL');
+const allAbNames = CHAMPIONS.flatMap((c) => ['q', 'w', 'e', 'r'].map((sl) => c.abilities[sl].name));
+assert.strictEqual(allAbNames.length, 40, 'Expected 40 total champion abilities');
+assert.strictEqual(new Set(allAbNames).size, 40, 'All 40 ability names must be unique');
+
 // 10. Validate all 16 animated monster GLBs & 14 BotW env GLBs (ZERO /models/ph/, gothic_statue, seamPool, inkSeams, sparkPool!)
 ['blue_buff', 'red_buff', 'wolf', 'raptor', 'krug', 'toad', 'stag', 'beetle', 'ancient_wyrm', 'guardian_dragon', 'guardian_dragon_red', 'void_leviathan', 'minion_melee', 'minion_caster', 'minion_cannon', 'minion_super'].forEach((m) => {
   const gp = path.join(pub, 'models', 'ai_monsters', `${m}.glb`);

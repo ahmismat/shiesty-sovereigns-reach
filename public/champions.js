@@ -23,7 +23,7 @@ window.CHAMPIONS = [
     role: 'Cyber Skirmisher',
     powerType: 'Sandevistan',
     comboRoute: ['w', 'q', 'e', 'r'],
-    comboHint: 'W → Q → E → R (Wire → Flash → Detonate → Overdose)',
+    comboHint: 'W → Q → E → R (Hook → Blink → Overclock Pop → Overdose)',
     uiTheme: {
       primary: '#22d3ee', secondary: '#0f172a', glow: 'rgba(34,211,238,0.48)',
       bg: 'rgba(8,14,24,0.92)', border: 'rgba(34,211,238,0.58)',
@@ -31,10 +31,10 @@ window.CHAMPIONS = [
     },
     lore: "A courier who survived the under-dock wars by bolting a salvaged Sandevistan rig directly to his spine, JB owes Uncle Lu half his life in maintenance debt and fights to buy his way off the valley before the implant burns him out. He respects Ultra's restraint, trades favors with Icy Bur along the north ferry, keeps Demon 56 off the bridge docks, and once pulled Sprite626 out of mortar fire—though he refuses to take orders from Abu, Smoke, or Dr. Money.",
     abilities: {
-      q: { name: 'Sandevistan Dash', cd: 5.0, castTime: 0.16, dmgType: 'physical', baseDmg: 84, scaling: '+65% AD', comboRole: 'MARK / AA-RESET', shape: 'dash', range: 325, width: 74, cc: 'STUN 0.55s', desc: 'Blink in neon afterimages, slashing & marking every foe in your path.' },
-      w: { name: 'Monowire Snare', cd: 6.0, castTime: 0.20, dmgType: 'physical', baseDmg: 76, scaling: '+60% AD', comboRole: 'SETUP / MARK', shape: 'line', range: 600, width: 58, cc: 'TRAPPED 1.1s', desc: 'Whip a glowing cyber-wire that pierces lines and traps foes solid.' },
-      e: { name: 'Neural Detonate', cd: 6.6, castTime: 0.15, dmgType: 'magic', baseDmg: 102, scaling: '+70% AP', comboRole: 'DETONATE', shape: 'mark', range: 660, radius: 145, cc: 'SPEED +30%', desc: 'Pop all neural Marks in cyan arcs (+25% bonus) and surge forward with haste.' },
-      r: { name: 'Chrome Overdose', cd: 28.0, castTime: 0.25, dmgType: 'physical', baseDmg: 180, scaling: '+100% AD', comboRole: 'FINISHER', shape: 'self', range: 265, radius: 265, cc: 'OVERDRIVE', desc: 'Inject a lethal tech vial: slows reality, blasts an X-nova & resets Dash!' }
+      q: { name: 'Sandevistan Blink-Slash', cd: 5.0, castTime: 0.16, dmgType: 'physical', baseDmg: 84, scaling: '+65% AD', comboRole: 'MARK / DASH', shape: 'dash', range: 320, width: 74, cc: 'STUN 0.5s', desc: 'Blink in neon afterimages, slashing, stunning & marking every foe in your path.' },
+      w: { name: 'Monowire Hook-Whip', cd: 6.2, castTime: 0.20, dmgType: 'physical', baseDmg: 76, scaling: '+60% AD', comboRole: 'PULL / MARK', shape: 'line', range: 600, width: 54, cc: 'PULL + TRAP 1.1s', desc: 'Whip a cyber-wire that pierces, yanks champions inward, marks & traps them.' },
+      e: { name: 'Neural Overclock Pop', cd: 6.4, castTime: 0.15, dmgType: 'magic', baseDmg: 102, scaling: '+70% AP', comboRole: 'EXECUTE POP', shape: 'mark', range: 680, radius: 150, cc: 'Q REFUND + HASTE', desc: 'Detonate neural Marks (execute bonus below 50% HP), refunding 1.5s on Q & surging haste!' },
+      r: { name: 'Chrome Overdose', cd: 28.0, castTime: 0.25, dmgType: 'physical', baseDmg: 180, scaling: '+100% AD', comboRole: 'FINISHER', shape: 'self', range: 265, radius: 265, cc: 'RESET Q + OVERDRIVE', desc: 'Inject a lethal tech vial: slows reality, blasts an X-nova & resets Dash!' }
     }
   },
   {
@@ -54,8 +54,8 @@ window.CHAMPIONS = [
     projSpeed: 1020,
     role: 'Armored Monarch',
     powerType: 'Royal Decree',
-    comboRoute: ['w', 'q', 'e', 'r'],
-    comboHint: 'W → Q → E → R (Lance → Decree → Sentinel → Colosseum)',
+    comboRoute: ['e', 'q', 'w', 'r'],
+    comboHint: 'E → Q → W → R (Banner → Spear → Aegis → For I Am Abu)',
     uiTheme: {
       primary: '#f0be42', secondary: '#0d543c', glow: 'rgba(240,190,66,0.48)',
       bg: 'rgba(12,18,16,0.92)', border: 'rgba(240,190,66,0.62)',
@@ -63,10 +63,10 @@ window.CHAMPIONS = [
     },
     lore: "Displaced heir to the valley's old citadel, Abu forged his iron-and-gold mask after Uncle Lu's breaching charges ruined his family's gate. Convinced only absolute order keeps Sovereign's Reach from splintering, he negotiates uneasy credit with Dr. Money, views Smoke as his bitter intellectual rival, tries to disarm Demon 56 and Ultra alike, tolerates Icy Bur's border claim, and sees King Jan Un's broadcasts as an insult to the throne—leaving Sprite626 alone out of grudging respect for the old guard.",
     abilities: {
-      q: { name: 'Imperial Decree', cd: 5.8, castTime: 0.24, dmgType: 'magic', baseDmg: 88, scaling: '+65% AP', comboRole: 'DETONATE', shape: 'aoe', range: 375, radius: 165, cc: 'STUN 0.75s', desc: 'Drop a gilded crown-sigil that launches & shatters Trapped foes (+22%).' },
-      w: { name: 'Sun-Lance Bind', cd: 6.0, castTime: 0.20, dmgType: 'magic', baseDmg: 84, scaling: '+60% AP', comboRole: 'SETUP', shape: 'line', range: 610, width: 58, cc: 'TRAPPED 1.1s', desc: 'Hurl a sovereign spear that traps enemies and shields your armor.' },
-      e: { name: 'Royal Sentinel', cd: 8.8, castTime: 0.20, dmgType: 'magic', baseDmg: 44, scaling: '+40% AP/s', comboRole: 'ZONE', shape: 'aoe', range: 210, radius: 100, cc: 'HEAL AURA', desc: 'Summon a gilded sentinel standard that bolts foes and mends allies.' },
-      r: { name: 'Throne Colosseum', cd: 30.0, castTime: 0.28, dmgType: 'magic', baseDmg: 140, scaling: '+85% AP', comboRole: 'FINISHER', shape: 'aoe', range: 470, radius: 225, cc: 'TRAPPED 1.4s', desc: 'Raise a towering golden citadel wall trapping foes inside.' }
+      q: { name: 'Crownbreaker Spear', cd: 5.4, castTime: 0.20, dmgType: 'magic', baseDmg: 88, scaling: '+65% AP', comboRole: 'PIERCE / SHRED', shape: 'line', range: 560, width: 60, cc: 'TRAP + SHRED', desc: 'Hurl a gilded sovereign lance that pierces, marks, traps & shreds marked rivals (+25%).' },
+      w: { name: 'Sovereign Aegis', cd: 6.8, castTime: 0.18, dmgType: 'magic', baseDmg: 80, scaling: '+55% AP', comboRole: 'SHIELD / STUN', shape: 'self', range: 200, radius: 200, cc: 'SHIELD + STUN 0.65s', desc: 'Erupt in royal gold: gain bonus shield per nearby enemy champion & stun foes.' },
+      e: { name: 'Royal Edict Banner', cd: 8.2, castTime: 0.20, dmgType: 'magic', baseDmg: 64, scaling: '+45% AP/s', comboRole: 'ZONE / SUMMON', shape: 'aoe', range: 440, radius: 135, cc: 'HEAL + BOLT AURA', desc: 'Plant a gilded sentinel standard that bursts on drop, bolts foes & mends allies.' },
+      r: { name: 'For I Am Abu', cd: 30.0, castTime: 0.28, dmgType: 'magic', baseDmg: 155, scaling: '+95% AP', comboRole: 'ASCEND / ARENA', shape: 'self', range: 270, radius: 270, cc: 'ARENA + DRAIN + STUN', desc: 'Ascend in royal majesty: erect a golden dominion arena that traps rivals, shields Abu, stuns nearby foes, and drains life every 0.5s!' }
     }
   },
   {
@@ -85,7 +85,7 @@ window.CHAMPIONS = [
     role: 'Chaos Engineer',
     powerType: 'Arc Tech',
     comboRoute: ['w', 'q', 'e', 'r'],
-    comboHint: 'W → Q → E → R (Mine → Wave → Quake → Overclock)',
+    comboHint: 'W → Q → E → R (Clamp → Wrench-Saw → Piston → CLAUDE TAKEOVER)',
     uiTheme: {
       primary: '#38d9f5', secondary: '#b45309', glow: 'rgba(56,217,245,0.46)',
       bg: 'rgba(10,18,24,0.92)', border: 'rgba(212,156,54,0.62)',
@@ -93,10 +93,10 @@ window.CHAMPIONS = [
     },
     lore: "After years watching rulers burn the valley for pride, Uncle Lu decided steel endures where flesh fails and retreated to the Boiler Foundry to perfect autonomous frames. He built Demon 56's chassis, wired JB's spine, sold siege blueprints that toppled Abu's gate, buys reagents from Smoke and funding from Dr. Money, trades barbs with King Jan Un's radio tower, shares old bridge memories with Sprite626, and keeps Ultra's reactor specs locked behind iron doors.",
     abilities: {
-      q: { name: 'Triple Arc Wave', cd: 5.0, castTime: 0.18, dmgType: 'magic', baseDmg: 82, scaling: '+60% AP', comboRole: 'SETUP', shape: 'cone', range: 570, angle: 0.56, cc: 'PIERCE', desc: 'Blast three fanning plasma waves that chew straight through ranks.' },
-      w: { name: 'Scrap-Snare Leap', cd: 6.2, castTime: 0.16, dmgType: 'magic', baseDmg: 86, scaling: '+55% AP', comboRole: 'SETUP / LEAP', shape: 'dash', range: 185, width: 92, radius: 155, cc: 'TRAPPED 1.2s', desc: 'Vault tossing a magnetic coil-trap that locks nearby targets.' },
-      e: { name: 'Demolition Slam', cd: 7.4, castTime: 0.22, dmgType: 'magic', baseDmg: 94, scaling: '+70% AP', comboRole: 'DETONATE / AA-RESET', shape: 'self', range: 205, radius: 205, cc: 'STUN 0.85s', desc: 'Crash your hydraulic gauntlet down, resetting autos & stunning foes.' },
-      r: { name: 'Killbot Overclock', cd: 28.0, castTime: 0.18, dmgType: 'magic', baseDmg: 0, scaling: '7s SURGE', comboRole: 'EMPOWER', shape: 'self', range: 225, radius: 225, cc: 'RESET Q', desc: 'Supercharge your AI pack for 7s—resets Q, boosts speed & arcs sparks.' }
+      q: { name: 'Boomerang Wrench-Saw', cd: 4.8, castTime: 0.18, dmgType: 'magic', baseDmg: 74, scaling: '+60% AP ×2', comboRole: 'BOOMERANG', shape: 'line', range: 540, width: 58, cc: '+30% RETURN', desc: 'Hurl a spinning arc-wrench that slices through ranks and boomerangs back for +30% damage!' },
+      w: { name: 'Gravity Clamp Mine', cd: 6.6, castTime: 0.18, dmgType: 'magic', baseDmg: 88, scaling: '+65% AP', comboRole: 'DELAYED PULL', shape: 'aoe', range: 440, radius: 145, cc: 'PULL + TRAP 1.25s', desc: 'Toss a magnetic coil-mine that snaps shut after 0.65s, yanking & trapping nearby foes.' },
+      e: { name: 'Piston Overdrive', cd: 6.2, castTime: 0.16, dmgType: 'magic', baseDmg: 92, scaling: '+65% AP', comboRole: 'DASH / STUN', shape: 'dash', range: 220, width: 88, cc: 'SHIELD + STUN 0.75s', desc: 'Hydraulic lunge that grants shield, stuns foes & instantly resets nearby drone fire.' },
+      r: { name: 'CLAUDE TAKEOVER', cd: 29.0, castTime: 0.22, dmgType: 'magic', baseDmg: 95, scaling: '3 AI DRONES + AP', comboRole: 'AI SWARM', shape: 'aoe', range: 420, radius: 240, cc: '3 CLAUDE BOTS + OVERDRIVE', desc: 'Deploy 3 autonomous AI Claude-Bot combat drones and a Neural Override field, resetting Wrench-Saw and surging Uncle Lu with Overdrive!' }
     }
   },
   {
@@ -115,7 +115,7 @@ window.CHAMPIONS = [
     role: 'Ice Viking Bruiser',
     powerType: 'Frost Axe',
     comboRoute: ['q', 'w', 'e', 'r'],
-    comboHint: 'Q → W → E → R (Cleave → Cage → Leap → Whiteout)',
+    comboHint: 'Q → W → E → R (Frostfang → Ice Pillar → Charge → Put Em In The Coop)',
     uiTheme: {
       primary: '#7be6fa', secondary: '#1f3b5e', glow: 'rgba(123,230,250,0.48)',
       bg: 'rgba(9,16,28,0.92)', border: 'rgba(123,230,250,0.58)',
@@ -123,10 +123,10 @@ window.CHAMPIONS = [
     },
     lore: "Warden of the northern ridges at Frosthorn Peak, Icy Bur descends into Sovereign's Reach only to protect his ancestral waters from being dammed and mined. He fought alongside JB on the crossing, distrusts Ultra's centralization just as deeply as Abu's decrees, warns Dr. Money off the glaciers, watches Smoke's chemical runoff with cold hostility, and nods quietly to Sprite626 whenever the old man hikes the north trail with no coat.",
     abilities: {
-      q: { name: 'Frost Axe Cleave', cd: 4.8, castTime: 0.18, dmgType: 'physical', baseDmg: 82, scaling: '+65% AD', comboRole: 'MARK / BRITTLE', shape: 'cone', range: 440, angle: 0.72, cc: 'TRAPPED 0.6s', desc: 'Cleave in close and sling spinning ice shards that mark Brittle.' },
-      w: { name: 'Glacier Cage', cd: 6.8, castTime: 0.24, dmgType: 'magic', baseDmg: 90, scaling: '+70% AP', comboRole: 'DETONATE', shape: 'aoe', range: 450, radius: 145, cc: 'TRAPPED 1.3s', desc: 'Slam frost spires (+25% shatter vs Brittle foes) trapping enemies.' },
-      e: { name: 'Viking Leap', cd: 6.2, castTime: 0.16, dmgType: 'physical', baseDmg: 92, scaling: '+70% AD', comboRole: 'SETUP / LEAP', shape: 'dash', range: 260, width: 80, radius: 135, cc: 'STUN 0.6s', desc: 'Vault forward slamming both frost axes down to cleave & stun foes.' },
-      r: { name: 'Winter Whiteout', cd: 29.0, castTime: 0.25, dmgType: 'magic', baseDmg: 82, scaling: '+95% AP', comboRole: 'FINISHER', shape: 'self', range: 285, radius: 285, cc: 'TRAPPED 1.2s', desc: 'Roar up a howling Viking blizzard vortex shredding & trapping foes!' }
+      q: { name: 'Frostfang Throw', cd: 4.8, castTime: 0.18, dmgType: 'physical', baseDmg: 84, scaling: '+65% AD', comboRole: 'CLEAVE / BRITTLE', shape: 'line', range: 460, width: 56, cc: 'TRAP 0.7s + REFUND', desc: 'Cleave close and hurl a piercing frost axe marking Brittle, trapping & refunding 1.4s CD on champions.' },
+      w: { name: 'Ice Pillar Wall', cd: 7.0, castTime: 0.22, dmgType: 'magic', baseDmg: 88, scaling: '+65% AP', comboRole: 'WALL / SHATTER', shape: 'aoe', range: 440, radius: 130, cc: 'BARRIER + SHATTER STUN', desc: 'Raise a solid 3.5s ice pillar pushing foes aside (+28% shatter & stun vs Brittle/Trapped foes!).' },
+      e: { name: 'Berserker Frost-Charge', cd: 6.0, castTime: 0.16, dmgType: 'physical', baseDmg: 94, scaling: '+70% AD', comboRole: 'ENGAGE / HEAL', shape: 'dash', range: 255, width: 84, cc: 'STUN 0.6s + HEAL', desc: 'Charge slamming twin axes to stun foes, shatter structures & heal 10% missing HP.' },
+      r: { name: 'Put Em In The Coop', cd: 29.0, castTime: 0.25, dmgType: 'magic', baseDmg: 120, scaling: '+95% AP', comboRole: 'CAGE FINISHER', shape: 'aoe', range: 360, radius: 235, cc: 'FROZEN COOP 4.2s', desc: 'Leap in and slam down an unbreakable Frozen Viking Coop that yanks escaping enemies back inside while granting Frost Armor & Overdrive!' }
     }
   },
   {
@@ -145,7 +145,7 @@ window.CHAMPIONS = [
     role: 'Demon-Core Android',
     powerType: 'Abyssal Reactor',
     comboRoute: ['q', 'e', 'w', 'r'],
-    comboHint: 'Q → E → W → R (Chains → Siphon → Pounce → Meltdown)',
+    comboHint: 'Q → E → W → R (Chains → Siphon → Meteor → Eclipse)',
     uiTheme: {
       primary: '#ff6b2b', secondary: '#262b35', glow: 'rgba(255,107,43,0.50)',
       bg: 'rgba(18,11,12,0.92)', border: 'rgba(255,107,43,0.62)',
@@ -153,10 +153,10 @@ window.CHAMPIONS = [
     },
     lore: "The fifty-sixth combat chassis engineered by Uncle Lu before seizing an unstable Abyssal Core to sever its kill-switch. Demon 56 serves no throne—accepting temporary contracts from Dr. Money and sparring across the river against Abu, Ultra, and JB purely to prevent anyone from shutting its reactor down. It avoids Smoke's corrosive mist, ignores King Jan Un's cameras, and refuses to strike Sprite626 after mistaking his crooked cane for a calibration rod.",
     abilities: {
-      q: { name: 'Hellfire Chains', cd: 5.8, castTime: 0.20, dmgType: 'physical', baseDmg: 86, scaling: '+65% AD', comboRole: 'SETUP / MARK', shape: 'cone', range: 315, angle: 1.55, cc: 'TRAPPED 1.1s', desc: 'Lash molten servo-chains in a cone, yanking & marking foes.' },
-      w: { name: 'Demonic Pounce', cd: 5.8, castTime: 0.16, dmgType: 'physical', baseDmg: 88, scaling: '+70% AD', comboRole: 'DETONATE / AA-RESET', shape: 'dash', range: 225, width: 96, radius: 155, cc: 'STUN 0.5s', desc: 'Jet-leap over terrain, resetting autos and slamming twin claws.' },
-      e: { name: 'Soul-Core Siphon', cd: 7.0, castTime: 0.22, dmgType: 'magic', baseDmg: 88, scaling: '+65% AP', comboRole: 'DETONATE', shape: 'aoe', range: 365, radius: 168, cc: 'HEAL SIPHON', desc: 'Rip thermal life (+35% heal vs Trapped/Marked foes) to mend core.' },
-      r: { name: 'Protocol: Eclipse', cd: 31.0, castTime: 0.26, dmgType: 'magic', baseDmg: 175, scaling: '+100% AP', comboRole: 'FINISHER', shape: 'self', range: 255, radius: 255, cc: 'STUN 0.7s', desc: 'Unleash the demonic reactor: burning eclipse aura, lifesteal & stun!' }
+      q: { name: 'Hellfire Chain-Pull', cd: 5.8, castTime: 0.20, dmgType: 'physical', baseDmg: 86, scaling: '+65% AD', comboRole: 'YANK / BURN', shape: 'cone', range: 340, angle: 1.35, cc: 'YANK + TRAP 1.0s', desc: 'Lash molten servo-chains in a wide cone, burning, trapping & yanking foes in.' },
+      w: { name: 'Reactor Meteor Slam', cd: 5.8, castTime: 0.16, dmgType: 'physical', baseDmg: 92, scaling: '+70% AD', comboRole: 'LEAP / KNOCKUP', shape: 'dash', range: 245, width: 92, cc: 'KNOCKUP STUN 0.65s', desc: 'Jet-leap over terrain, crashing down to knock up & stun nearby enemies.' },
+      e: { name: 'Abyssal Core Siphon', cd: 7.0, castTime: 0.20, dmgType: 'magic', baseDmg: 90, scaling: '+65% AP', comboRole: 'DRAIN SUSTAIN', shape: 'self', range: 220, radius: 220, cc: '45% DRAIN HEAL', desc: 'Rip thermal life around Demon 56, healing 45% of damage dealt (+bonus vs Trapped/Burning).' },
+      r: { name: 'Protocol: Eclipse', cd: 30.0, castTime: 0.26, dmgType: 'magic', baseDmg: 175, scaling: '+100% AP', comboRole: 'ECLIPSE FORM', shape: 'self', range: 265, radius: 265, cc: 'STUN + HELLFIRE AURA', desc: 'Unleash the demonic reactor: +200 shield, burning follow aura, drain sustain & stun!' }
     }
   },
   {
@@ -177,7 +177,7 @@ window.CHAMPIONS = [
     role: 'Champion Hero',
     powerType: 'Arc Reactor',
     comboRoute: ['w', 'e', 'q', 'r'],
-    comboHint: 'W → E → Q → R (Repulsor → Jet → Empowered Rail → Orbital)',
+    comboHint: 'W → E → Q → R (Prism → Stride → Ka-Ra-Chi → Mind the Gap)',
     uiTheme: {
       primary: '#f0c250', secondary: '#b91c1c', glow: 'rgba(240,194,80,0.50)',
       bg: 'rgba(18,13,12,0.92)', border: 'rgba(240,194,80,0.65)',
@@ -185,10 +185,10 @@ window.CHAMPIONS = [
     },
     lore: "Public face of the Sky Citadel garrison, Ultra fights to hold Sovereign's Reach under a single stable peace—even when enforcing that peace demands hard compromises. He trades wary ceasefire terms with JB and Icy Bur, negotiates budgets with Dr. Money, hunts Abu's garrison and Demon 56's loose core, presses Uncle Lu to cap his foundry tests, distrusts Smoke's silence, quietly cuts King Jan Un's relay feeds, and checks on Sprite626 every evening.",
     abilities: {
-      q: { name: 'Arc Railbeam', cd: 5.4, castTime: 0.18, dmgType: 'magic', baseDmg: 92, scaling: '+75% AP', comboRole: 'DETONATE', shape: 'line', range: 470, width: 66, cc: 'PIERCE', desc: 'Fire a dazzling cyan repulsor beam (+30% damage after Mach Jet!).' },
-      w: { name: 'Repulsor Pulse', cd: 6.4, castTime: 0.18, dmgType: 'magic', baseDmg: 82, scaling: '+55% AP', comboRole: 'SETUP', shape: 'self', range: 195, radius: 195, cc: 'TRAPPED 1.0s', desc: 'Unleash a kinetic shock-ring knocking foes back and trapping them.' },
-      e: { name: 'Mach Jet', cd: 5.8, castTime: 0.15, dmgType: 'magic', baseDmg: 82, scaling: '+55% AP', comboRole: 'EMPOWER', shape: 'dash', range: 270, width: 84, cc: 'EMPOWERS Q', desc: 'Rocket forward leaving a fiery trail; next Arc Railbeam hits +30%!' },
-      r: { name: 'Starlight Beam', cd: 29.0, castTime: 0.28, dmgType: 'magic', baseDmg: 180, scaling: '+105% AP', comboRole: 'FINISHER', shape: 'aoe', range: 475, radius: 245, cc: 'STUN 0.9s', desc: 'Call an orbital gold-and-cyan hammer beam that pulls & stuns foes.' }
+      q: { name: 'Ka-Ra-Chi', cd: 5.2, castTime: 0.18, dmgType: 'magic', baseDmg: 96, scaling: '+78% AP', comboRole: 'LASER BEAM', shape: 'line', range: 580, width: 64, cc: 'PIERCE + REFRACT', desc: 'Fire the blazing Ka-Ra-Chi plasma beam piercing all enemies (+30% damage & 1.5s CD refund vs overcharged/marked/displaced foes)!' },
+      w: { name: 'Aegis Prism', cd: 6.4, castTime: 0.20, dmgType: 'magic', baseDmg: 82, scaling: '+60% AP', comboRole: 'GRAVITY SETUP', shape: 'aoe', range: 430, radius: 135, cc: 'INWARD PULL + SHIELD', desc: 'Drop a refracting gravity prism that shields Ultra, pulls foes inward, marks & traps them.' },
+      e: { name: 'Sky-Breaker Stride', cd: 6.0, castTime: 0.15, dmgType: 'magic', baseDmg: 78, scaling: '+55% AP', comboRole: 'DASH / OVERCHARGE', shape: 'dash', range: 265, width: 80, cc: 'EMPOWERS KA-RA-CHI', desc: 'Rocket-dash with overdrive haste, empowering the next Ka-Ra-Chi beam with +30% damage & wider width!' },
+      r: { name: 'Mind the Gap', cd: 28.0, castTime: 0.24, dmgType: 'magic', baseDmg: 165, scaling: '+95% AP', comboRole: 'KNOCKBACK / CHASM', shape: 'cone', range: 440, angle: 1.05, cc: 'KNOCKBACK + ENERGY GAP', desc: 'Blast enemies violently backward (260u), backstep to widen distance, and tear open a 4.0s impassable Energy Gap that repels & shocks anyone crossing!' }
     }
   },
   {
@@ -208,8 +208,8 @@ window.CHAMPIONS = [
     projSpeed: 960,
     role: 'Hex Alchemist',
     powerType: 'Plague Brews',
-    comboRoute: ['w', 'q', 'r'],
-    comboHint: 'W → Q → R (Flask → Fumes → Ash Tempest)',
+    comboRoute: ['w', 'q', 'e', 'r'],
+    comboHint: 'W → Q → E → R (Mire → Miasma → Decoy → FACE OF CLAY)',
     uiTheme: {
       primary: '#c59df7', secondary: '#2f1c47', glow: 'rgba(197,157,247,0.48)',
       bg: 'rgba(14,10,22,0.92)', border: 'rgba(197,157,247,0.58)',
@@ -217,10 +217,10 @@ window.CHAMPIONS = [
     },
     lore: "Cold, secluded, and fiercely proud, Smoke believes Sovereign's Reach belongs to intellect rather than bloodlines or crowds. He treats Abu as his sworn rival—each refusing to acknowledge the other's claim—while quietly trading rare distillates to Uncle Lu and Dr. Money. He dismisses Ultra's idealism, clashes with Icy Bur over river runoff, tracks Demon 56's heat signature, ignores King Jan Un's insults, and once tested mild sedative dust on Sprite626 (who merely complained about the fog).",
     abilities: {
-      q: { name: 'Caustic Fume Ribbon', cd: 5.0, castTime: 0.20, dmgType: 'magic', baseDmg: 86, scaling: '+65% AP', comboRole: 'DETONATE', shape: 'line', range: 640, width: 68, cc: 'BURN DOT', desc: 'Unleash a billowing violet ribbon (ignites Blighted foes for +28% burn!).' },
-      w: { name: 'Blight Flask', cd: 6.0, castTime: 0.22, dmgType: 'magic', baseDmg: 90, scaling: '+65% AP', comboRole: 'SETUP / MARK', shape: 'aoe', range: 430, radius: 155, cc: 'TRAPPED 1.2s', desc: 'Hurl a bubbling alchemical vial that shatters, marks & traps enemies.' },
-      e: { name: 'Vapor Phase', cd: 6.8, castTime: 0.15, dmgType: 'magic', baseDmg: 0, scaling: '1.8s STEALTH', comboRole: 'REPOSITION', shape: 'self', range: 160, radius: 160, cc: 'STEALTH', desc: 'Dissolve into thick alchemical mist with haste & stealth for 1.8s.' },
-      r: { name: 'Elixir: Ash Tempest', cd: 28.0, castTime: 0.25, dmgType: 'magic', baseDmg: 120, scaling: '+95% AP', comboRole: 'FINISHER', shape: 'aoe', range: 460, radius: 245, cc: 'TRAPPED 1.0s', desc: 'Uncork the forbidden cauldron: storm of ash traps & melts foes!' }
+      q: { name: 'Alchemical Miasma', cd: 4.8, castTime: 0.20, dmgType: 'magic', baseDmg: 86, scaling: '+65% AP', comboRole: 'TOXIN DETONATE', shape: 'line', range: 620, width: 66, cc: 'BURN + BLIGHT POP', desc: 'Unleash a billowing violet ribbon that burns foes and detonates Blight Marks for +30%!' },
+      w: { name: 'Kiln Mire Flask', cd: 6.4, castTime: 0.22, dmgType: 'magic', baseDmg: 84, scaling: '+60% AP', comboRole: 'GROUNDING POOL', shape: 'aoe', range: 450, radius: 165, cc: '3.2s MIRE + BLIGHT', desc: 'Shatter an alchemical vial creating a 3.2s grounding mire pool that marks & traps enemies.' },
+      e: { name: 'Phantom Decoy Mist', cd: 6.8, castTime: 0.15, dmgType: 'magic', baseDmg: 72, scaling: '+50% AP', comboRole: 'STEALTH DECOY', shape: 'dash', range: 230, width: 70, cc: 'STEALTH + DECOY POP', desc: 'Blink into stealth (1.8s) leaving an explosive mist decoy behind that traps nearby foes.' },
+      r: { name: 'FACE OF CLAY', cd: 28.0, castTime: 0.25, dmgType: 'magic', baseDmg: 160, scaling: '+100% AP', comboRole: 'PETRIFY CONE', shape: 'cone', range: 430, angle: 1.25, cc: 'PETRIFY STUN 1.35s', desc: 'Unveil the Face of Clay in a wide petrifying gaze cone—turning foes to cracked clay (1.35s stun), shattering nearby targets, and cursing the ground!' }
     }
   },
   {
@@ -272,7 +272,7 @@ window.CHAMPIONS = [
     role: 'Cash Carry',
     powerType: 'Net Worth',
     comboRoute: ['w', 'q', 'e', 'r'],
-    comboHint: 'W → Q → E → R (Briefcase → Bills → Bull Run → Parachute)',
+    comboHint: 'W → Q → E → R (Seizure → Takeover → Hedge → DEAD ON ARRIVAL)',
     uiTheme: {
       primary: '#10b981', secondary: '#ebb838', glow: 'rgba(16,185,129,0.48)',
       bg: 'rgba(8,18,16,0.92)', border: 'rgba(235,184,56,0.65)',
@@ -280,10 +280,10 @@ window.CHAMPIONS = [
     },
     lore: "Controlling the Ironforge Armory ledgers, Dr. Money views the valley's conflict as a distressed buyout waiting to close. He extends credit to Abu while underwriting Ultra's supply lines, buys Uncle Lu's salvage rights, finances Smoke's rare reagents, contracts Demon 56 as an auditor, covets Icy Bur's glacial ore veins, refuses to sponsor King Jan Un's radio bunker, gave up charging Sprite626 bridge tolls, and keeps JB's courier tab open as leverage.",
     abilities: {
-      q: { name: 'Cash Barrage', cd: 4.8, castTime: 0.16, dmgType: 'physical', baseDmg: 80, scaling: '+65% AD', comboRole: 'DETONATE', shape: 'cone', range: 600, angle: 0.56, cc: 'PIERCE', desc: 'Whip emerald bills (cashes Ledger Marks for +25g & +20% burst!).' },
-      w: { name: 'Executive Briefcase', cd: 6.2, castTime: 0.22, dmgType: 'physical', baseDmg: 92, scaling: '+70% AD', comboRole: 'SETUP / MARK', shape: 'aoe', range: 430, radius: 155, cc: 'STUN 0.75s', desc: 'Slam a 24K briefcase, stamping Ledger Mark & stunning foes.' },
-      e: { name: 'Bull Market Dash', cd: 6.0, castTime: 0.15, dmgType: 'physical', baseDmg: 76, scaling: '+55% AD', comboRole: 'AA-RESET / SHIELD', shape: 'dash', range: 280, width: 80, cc: 'SHIELD', desc: 'Ride a stock-ticker streak resetting autos & gaining gold shield.' },
-      r: { name: 'Golden Parachute', cd: 30.0, castTime: 0.26, dmgType: 'physical', baseDmg: 175, scaling: '+100% AD', comboRole: 'FINISHER', shape: 'aoe', range: 480, radius: 250, cc: 'TRAPPED 1.2s', desc: 'Rain coins & bullion bars from the sky, trapping foes for payout!' }
+      q: { name: 'Hostile Takeover', cd: 4.6, castTime: 0.16, dmgType: 'physical', baseDmg: 88, scaling: '+70% AD', comboRole: 'RICOCHET SHOT', shape: 'line', range: 620, width: 52, cc: 'RICOCHET + +20g', desc: 'Fire a gilded bolt through minions that bursts on the first champion (+20g & 2 ricochets!).' },
+      w: { name: 'Collateral Seizure', cd: 6.4, castTime: 0.20, dmgType: 'physical', baseDmg: 90, scaling: '+65% AD', comboRole: 'DELAYED VAULT', shape: 'aoe', range: 450, radius: 150, cc: 'STUN 0.75s + +35g', desc: 'Drop a delayed 24K vault stamp that stuns, marks & pays +35g per champion hit.' },
+      e: { name: 'Insider Hedge', cd: 6.2, castTime: 0.15, dmgType: 'physical', baseDmg: 74, scaling: '+55% AD', comboRole: 'DASH + DARTS', shape: 'dash', range: 260, width: 76, cc: 'SHIELD + 2 DARTS', desc: 'Dash with a golden shield while firing 2 homing Dividend Darts at nearby enemies.' },
+      r: { name: 'DEAD ON ARRIVAL', cd: 30.0, castTime: 0.26, dmgType: 'physical', baseDmg: 165, scaling: '+100% AD + 28% EXEC', comboRole: 'EXECUTE FINISHER', shape: 'aoe', range: 560, radius: 225, cc: 'EXECUTE + +150g KILL', desc: 'Stamp DEAD ON ARRIVAL onto target zone: a locked obsidian-gold casket drop deals massive missing-HP execute damage, traps survivors, and refunds 40% CD + 150g on kill!' }
     }
   },
   {
@@ -304,7 +304,7 @@ window.CHAMPIONS = [
     role: 'Meme Artillery',
     powerType: 'Big Red Button',
     comboRoute: ['q', 'w', 'e', 'r'],
-    comboHint: 'Q → W → E → R (Hot Take → Tank → Rocket → Red Button)',
+    comboHint: 'Q → W → E → R (Hot-Take → Parade → Mortar → Red Button)',
     uiTheme: {
       primary: '#ef4444', secondary: '#22d3ee', glow: 'rgba(239,68,68,0.50)',
       bg: 'rgba(18,10,14,0.92)', border: 'rgba(239,68,68,0.62)',
@@ -312,10 +312,10 @@ window.CHAMPIONS = [
     },
     lore: "Holding the eastern hill's radio mast inside a fortified broadcast bunker, King Jan Un masks deep paranoia with 19-hour propaganda livestreams, worn beneath a gold-star cap and glowing RGB headset. Determined never to be forgotten, he wages war through artillery and public humiliation—mocking Abu's lineage, provoking Smoke, begging Dr. Money for ad buys, siphoning JB's signal, baiting Ultra, picking fights with Uncle Lu, fearing Demon 56's quiet stares, and still replaying the clip of Sprite626 walking through his parade.",
     abilities: {
-      q: { name: 'Hot-Take Blast', cd: 5.2, castTime: 0.18, dmgType: 'magic', baseDmg: 84, scaling: '+65% AP', comboRole: 'SETUP / MARK', shape: 'cone', range: 480, angle: 0.78, cc: 'TRAPPED 0.9s', desc: 'Megaphone a shout cone marking Haters & trapping nearby foes.' },
-      w: { name: 'Copium Tank Shield', cd: 6.8, castTime: 0.18, dmgType: 'physical', baseDmg: 78, scaling: '+60% AD', comboRole: 'SETUP / SHIELD', shape: 'self', range: 195, radius: 195, cc: 'SHIELD + STUN', desc: 'Deploy a chunky toy parade shield popping foes up & gaining barrier.' },
-      e: { name: 'Meme Rocket', cd: 5.6, castTime: 0.20, dmgType: 'magic', baseDmg: 88, scaling: '+70% AP', comboRole: 'DETONATE', shape: 'line', range: 640, width: 64, cc: 'BURN DOT', desc: 'Fire a striped rocket (detonates Hater Marks for +30% splash!).' },
-      r: { name: 'The Red Button', cd: 30.0, castTime: 0.28, dmgType: 'magic', baseDmg: 185, scaling: '+105% AP', comboRole: 'FINISHER', shape: 'aoe', range: 480, radius: 265, cc: 'STUN 1.0s', desc: 'Slam the giant red button! Massive fireworks barrage stuns all foes!' }
+      q: { name: 'Viral Hot-Take', cd: 5.0, castTime: 0.18, dmgType: 'magic', baseDmg: 84, scaling: '+65% AP', comboRole: 'CONE / RATIO', shape: 'cone', range: 480, angle: 0.78, cc: 'TRAP + PUSH + MARK', desc: 'Megaphone a shock cone marking Haters, pushing back & trapping foes.' },
+      w: { name: 'Copium Parade Shield', cd: 7.0, castTime: 0.18, dmgType: 'physical', baseDmg: 78, scaling: '+60% AD', comboRole: 'SHIELD / KNOCKUP', shape: 'self', range: 205, radius: 205, cc: 'SHIELD + KNOCKUP', desc: 'Deploy a chunky parade shield popping foes up while gaining barrier & speed.' },
+      e: { name: 'Bouncing Meme Mortar', cd: 5.4, castTime: 0.20, dmgType: 'magic', baseDmg: 90, scaling: '+70% AP', comboRole: 'MARK SPLASH', shape: 'line', range: 660, width: 64, cc: 'SPLASH + MARK STUN', desc: 'Fire a striped mortar rocket (+30% splash & stun vs marked Haters!).' },
+      r: { name: 'The Red Button', cd: 30.0, castTime: 0.28, dmgType: 'magic', baseDmg: 185, scaling: '+105% AP', comboRole: 'ARTILLERY BARRAGE', shape: 'aoe', range: 560, radius: 270, cc: 'STUN 1.0s + BARRAGE', desc: 'Slam the giant red button! Delayed epicenter nuke stuns foes & rains fireworks!' }
     }
   }
 ];

@@ -8,7 +8,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildBotWChampionFromGlb, buildPS2JungleMonster, buildPS2Minion, buildDragonMountMesh, buildSculptedMonsterFromGlb, buildSculptedMinionFromGlb } from './championBuilder.js?v=94';
 import { getPS2EnvMaterials, createBotWToonMat, botwTimeUniform } from './ps2Textures.js?v=94';
-import { createVFXManager, VFX_TEX } from './vfx3d.js?v=94';
+import { createVFXManager, VFX_TEX } from './vfx3d.js?v=94c';
 import { preloadAll2027Assets, loadEnvAsset, getEnvAsset, placeEnvModel, buildInstancedAssetGroup, createUnifiedPBRTerrain, createVolumetricSunbeams, createRealisticRiverWater, riverCenterX, sampleHillHeight } from './env2027.js?v=94';
 
 // Ultra-Fast Living Breath-of-the-Wild x League 3D Arena Renderer (v=70)
@@ -618,6 +618,7 @@ window.Engine3D = (() => {
   const ndc = new THREE.Vector2();
 
   let envGroup = null;
+  let _cachedWalls = [];
   let fireflyPoints = null;
   let prevFrameTime = 0;
 
@@ -944,6 +945,21 @@ window.Engine3D = (() => {
     if (envGroup) scene.remove(envGroup);
     envGroup = new THREE.Group();
     torchFlames.length = 0; windmillBlades.length = 0; driftingClouds.length = 0;
+    _cachedWalls = WALLS || [];
+    window.WORLD_PROPS = [];
+    let propSeq = 1;
+    const registerWorldProp = (keyPrefix, x3, z3, rWorld, landRWorld, zTopWorld, kind) => {
+      window.WORLD_PROPS.push({
+        id: propSeq++,
+        key: `${keyPrefix}_${propSeq}`,
+        x: x3 / SCALE,
+        y: z3 / SCALE,
+        r: rWorld,
+        landR: landRWorld,
+        zTop: zTopWorld,
+        kind
+      });
+    };
 
     const W = WORLD.w * SCALE, H = WORLD.h * SCALE;
     const env = getPS2EnvMaterials();
@@ -1213,6 +1229,7 @@ window.Engine3D = (() => {
       envGroup.add(outerCurb, innerPlaza, coreDais, daisRim, fStep);
 
       // Cohesive Blender-sculpted BotW Healing Fountain (replaces old stacked cylinders!)
+      registerWorldProp('fountain', fountainX, H / 2, 52, 64, 76, 'fountain');
       const fBaseStep = new THREE.Mesh(new THREE.CylinderGeometry(8.0, 8.8, 0.26, 16), env.mossStone || env.boulder);
       fBaseStep.position.set(fountainX, 0.13, H / 2); fBaseStep.receiveShadow = true;
       envGroup.add(fBaseStep);
@@ -1231,6 +1248,7 @@ window.Engine3D = (() => {
       envGroup.add(fCrownOrb);
 
       const coreX = isBlue ? 33 : (W - 33);
+      registerWorldProp('nexus', coreX, H / 2, 60, 72, 86, 'nexus');
       loadEnvAsset(gltfLoader, 'botw_nexus.glb', false, (entry) => {
         if (envGroup !== fKeepRef) return;
         const nx = placeEnvModel(entry, coreX, 0.20, H / 2, 11.4, isBlue ? Math.PI / 2 : -Math.PI / 2, {
@@ -1251,6 +1269,9 @@ window.Engine3D = (() => {
       // Cohesive Blender-sculpted BotW Curtain Walls (cleanly clear of lanes!)
       const wallKeepRef = envGroup;
       const keepTint = isBlue ? 0xd9e8f5 : 0xeed4c2;
+      [82, 102, 122, 180, 238, 258, 278].forEach((wz) => {
+        registerWorldProp('wall', gateX, wz, 28, 46, 52, 'wall');
+      });
       loadEnvAsset(gltfLoader, 'botw_base_wall.glb', false, (entry) => {
         if (envGroup !== wallKeepRef) return;
         [82, 102, 122, 180, 238, 258, 278].forEach((wz) => {
@@ -1262,6 +1283,7 @@ window.Engine3D = (() => {
       });
       // Cohesive Blender-sculpted BotW Gatehouses (dedicated crimson roof GLB for Red Base!)
       [152, 208].forEach((gz) => {
+        registerWorldProp('gate', gateX, gz, 38, 54, 94, 'gate');
         loadEnvAsset(gltfLoader, isBlue ? 'botw_base_gate.glb' : 'botw_base_gate_red.glb', false, (entry) => {
           if (envGroup !== wallKeepRef) return;
           const gm = placeEnvModel(entry, gateX, 0.0, gz, 13.8, isBlue ? 0 : Math.PI, {
@@ -1274,6 +1296,7 @@ window.Engine3D = (() => {
       });
       // Corner Watchtowers using single cohesive botw_tower.glb (NO colliding duplicate towers!)
       [34, H - 34].forEach((tz) => {
+        registerWorldProp('tower', gateX, tz, 40, 56, 104, 'tower');
         loadEnvAsset(gltfLoader, 'botw_tower.glb', false, (entry) => {
           if (envGroup !== wallKeepRef) return;
           const tm = placeEnvModel(entry, gateX, 0.0, tz, 24.0, isBlue ? Math.PI / 2 : -Math.PI / 2, {
@@ -1302,6 +1325,7 @@ window.Engine3D = (() => {
       [-58, 58].forEach((oz) => {
         const px = isBlue ? 46 : (W - 46);
         const pz = H / 2 + oz;
+        registerWorldProp('obelisk', px, pz, 24, 38, 96, 'obelisk');
         const base = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.3, 2.0, 6), env.mossStone || spireMat);
         base.position.set(px, 1.0, pz);
         const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.75, 13.0, 6), spireMat);
@@ -1317,6 +1341,7 @@ window.Engine3D = (() => {
       const lanternGemCol = isBlue ? 0x38bdf8 : 0xf97316;
       const colStoneMat = isBlue ? (env.limestone || flatMat(0xdcd3be)) : flatMat(0x463a42);
       [[isBlue ? 24 : W - 24, H / 2 - 22], [isBlue ? 24 : W - 24, H / 2 + 22], [isBlue ? 44 : W - 44, H / 2 - 22], [isBlue ? 44 : W - 44, H / 2 + 22]].forEach(([bx, bz]) => {
+        registerWorldProp('lantern', bx, bz, 16, 30, 50, 'lantern');
         loadEnvAsset(gltfLoader, 'botw_shrine_lantern.glb', false, (entry) => {
           if (envGroup !== wallKeepRef) return;
           const lm = placeEnvModel(entry, bx, 0.0, bz, 5.2, isBlue ? 0 : Math.PI, {
@@ -1330,6 +1355,7 @@ window.Engine3D = (() => {
         const dirX = isBlue ? 1 : -1;
         const ax = isBlue ? 52 : (W - 52);
         const az = H / 2 + (ly - H / 2) * 0.62;
+        registerWorldProp('arch', ax, az, 32, 48, 96, 'arch');
         const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, 9.2, 6), colStoneMat);
         pL.position.set(ax, 4.6, az - 8.2);
         const pR = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, 9.2, 6), colStoneMat);
@@ -1412,6 +1438,7 @@ window.Engine3D = (() => {
       for (let bx = 92; bx < W - 76; bx += 84) {
         if (Math.abs(bx - W / 2) < 30) continue;
         if (!isOnTrail(bx, lz - 13.2, 2.6)) {
+          registerWorldProp('lantern', bx, lz - 13.2, 15, 28, 44, 'lantern');
           loadEnvAsset(gltfLoader, 'botw_shrine_lantern.glb', false, (entry) => {
             if (envGroup !== laneEnvRef || !entry) return;
             const lm = placeEnvModel(entry, bx, 0, lz - 13.2, 4.4, bx * 0.1, {
@@ -1422,6 +1449,7 @@ window.Engine3D = (() => {
         }
         if (isOnTrail(bx, lz + 13.6, 3.2)) continue;
         if (Math.round(bx) % 168 === 92) {
+          registerWorldProp('banner', bx, lz + 14.6, 14, 26, 72, 'banner');
           const bPole = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.28, 7.8, 6), postMat); bPole.position.set(bx, 3.9, lz + 14.6);
           const pCap = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 0), env.gold); pCap.position.set(bx, 8.0, lz + 14.6);
           const cross = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 1.2, 5), env.gold); cross.rotation.x = Math.PI / 2; cross.position.set(bx, 7.2, lz + 14.6);
@@ -1449,6 +1477,14 @@ window.Engine3D = (() => {
 
       // Seamless stratified BotW limestone cliffs are baked directly into the GLSL hill shader!
       // Accent flanks slightly down-slope with sparse clean mossy BotW boulders (never occluding hilltop arenas!).
+      for (let ri = 0; ri < 4; ri++) {
+        const ang = (ri / 4) * Math.PI * 2 + wIdx * 0.85 + 0.3;
+        const rx = cx + Math.cos(ang) * (ww * 0.62 + 3.0);
+        const rz = cz + Math.sin(ang) * (wh * 0.62 + 3.0);
+        if (Math.hypot(rx - bx, rz - bz) < 9.5) continue;
+        const hy = Math.max(0, sampleHillHeight(rx, rz, WALLS, SCALE) - 0.55);
+        registerWorldProp('boulder', rx, rz, 18, 34, Math.round(hy * 10 + 26), 'boulder');
+      }
       loadEnvAsset(gltfLoader, 'botw_boulder.glb', false, (entry) => {
         if (!entry || envGroup !== cliffEnvRef) return;
         for (let ri = 0; ri < 4; ri++) {
@@ -1668,6 +1704,7 @@ window.Engine3D = (() => {
     const swSpot = findClearSpot(106, 232);
     if (swSpot) {
       const [sx, sz] = swSpot;
+      registerWorldProp('ruin', sx, sz, 36, 52, 34, 'ruin');
       const sg = new THREE.Group(); sg.position.set(sx, 0, sz);
       const sRim = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 6.2, 0.36, 16), env.mossStone || env.boulder); sRim.position.y = 0.18;
       const sPool = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.42, 16), flatMat(0x38d9f5, 0, 0, 0x0ea5e9, 0.55)); sPool.position.y = 0.22;
@@ -1684,6 +1721,7 @@ window.Engine3D = (() => {
     const neSpot = findClearSpot(532, 118);
     if (neSpot) {
       const [nx, nz] = neSpot;
+      registerWorldProp('ruin', nx, nz, 38, 54, 62, 'ruin');
       const ng = new THREE.Group(); ng.position.set(nx, 0, nz);
       const rw = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.0, 6.2, 8, 1, false, 0, Math.PI * 1.25), env.limestone || env.boulder);
       rw.position.y = 3.1; rw.castShadow = true;
@@ -1702,6 +1740,7 @@ window.Engine3D = (() => {
     const seSpot = findClearSpot(528, 224);
     if (seSpot) {
       const [ex, ez] = seSpot;
+      registerWorldProp('ruin', ex, ez, 34, 50, 54, 'ruin');
       const eg = new THREE.Group(); eg.position.set(ex, 0, ez);
       const basMat = flatMat(0x3a3240, 0.72, 0.25);
       [[0, 0, 5.4], [1.8, 0.9, 3.8], [-1.9, 0.7, 3.2], [0.8, -1.7, 2.8], [-1.2, -1.5, 4.1], [3.1, -0.4, 2.4], [-3.2, -0.6, 2.2]].forEach(([bx, bz, bh]) => {
@@ -1732,7 +1771,20 @@ window.Engine3D = (() => {
     ];
     const targetEnvRef = envGroup;
     const nearShrinePad = (x, z) => (teleportShrines || []).some((sh) => Math.hypot(x - sh.x * SCALE, z - sh.y * SCALE) < 16.5);
+    const propMetaMap = {
+      'botw_guardian_statue.glb': [26, 44, 84, 'statue'],
+      'botw_shrine_lantern.glb': [15, 30, 34, 'lantern'],
+      'botw_boulder.glb': [22, 38, 38, 'boulder'],
+      'botw_fallen_log.glb': [24, 40, 24, 'log']
+    };
     botwPropSpecs.forEach((spec) => {
+      const pMeta = propMetaMap[spec.key];
+      if (pMeta) {
+        spec.spots.forEach(([px, pz]) => {
+          if (isOnTrail(px, pz, 1.5) || nearShrinePad(px, pz)) return;
+          registerWorldProp(pMeta[3], px, pz, pMeta[0], pMeta[1], pMeta[2], pMeta[3]);
+        });
+      }
       loadEnvAsset(gltfLoader, spec.key, false, (entry) => {
         if (envGroup !== targetEnvRef || !entry) return;
         spec.spots.forEach(([px, pz, ry], i) => {
@@ -2065,6 +2117,7 @@ window.Engine3D = (() => {
     const tpEnvRef = envGroup;
     (teleportShrines || []).forEach((sh) => {
       const sx = sh.x * SCALE, sz = sh.y * SCALE, sr = (sh.r || 78) * SCALE;
+      registerWorldProp('shrine', sx, sz, 28, 44, 68, 'shrine');
       const isB = sh.team === 'blue';
       const padCol = isB ? 0x38bdf8 : 0xf43f5e;
       const padRing = new THREE.Mesh(
@@ -2449,7 +2502,43 @@ window.Engine3D = (() => {
     ndc.x = (clientX / window.innerWidth) * 2 - 1;
     ndc.y = -(clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(ndc, camera);
-    return raycaster.ray.intersectPlane(groundPlane, _hitVec) ? { x: _hitVec.x / SCALE, y: _hitVec.z / SCALE } : { x: 0, y: 0 };
+    const ox = raycaster.ray.origin.x;
+    const oy = raycaster.ray.origin.y;
+    const oz = raycaster.ray.origin.z;
+    const dx = raycaster.ray.direction.x;
+    const dy = raycaster.ray.direction.y;
+    const dz = raycaster.ray.direction.z;
+    if (!raycaster.ray.intersectPlane(groundPlane, _hitVec)) return { x: 0, y: 0 };
+    if (_cachedWalls.length > 0 && dy < -0.05) {
+      const t0 = -oy / dy;
+      const tTop = (6.0 - oy) / dy;
+      if (tTop < t0) {
+        const tStart = Math.max(0, tTop);
+        const steps = 14;
+        let tPrev = tStart;
+        for (let s = 1; s <= steps; s++) {
+          const tCur = tStart + ((t0 - tStart) * s) / steps;
+          const rx = ox + dx * tCur;
+          const ry = oy + dy * tCur;
+          const rz = oz + dz * tCur;
+          if (ry <= sampleHillHeight(rx, rz, _cachedWalls, SCALE)) {
+            let lo = tPrev, hi = tCur;
+            for (let b = 0; b < 5; b++) {
+              const mid = (lo + hi) * 0.5;
+              const mx = ox + dx * mid;
+              const my = oy + dy * mid;
+              const mz = oz + dz * mid;
+              if (my <= sampleHillHeight(mx, mz, _cachedWalls, SCALE)) hi = mid;
+              else lo = mid;
+            }
+            const th = (lo + hi) * 0.5;
+            return { x: (ox + dx * th) / SCALE, y: (oz + dz * th) / SCALE };
+          }
+          tPrev = tCur;
+        }
+      }
+    }
+    return { x: _hitVec.x / SCALE, y: _hitVec.z / SCALE };
   }
 
   function worldToScreen(wx, wy, wz = 0) {
@@ -2608,14 +2697,15 @@ window.Engine3D = (() => {
       rig.root.position.set(x3, 0, z3);
       const groundY3 = (c.groundZ || 0) * SCALE;
       const curY3 = (c.z || 0) * SCALE;
+      const slopeBias = (groundY3 > 0.08 && groundY3 < 5.54 && Math.abs(curY3 - groundY3) < 0.25) ? 0.16 : 0;
       const hover = c.def.id === 'smoke' ? (0.48 + Math.sin(time * 3.8) * 0.24) : 0;
       const heightOff = Math.max(0, curY3 - groundY3);
 
       // Shadow & aura stay pinned cleanly to ground/cliff/turret surface underneath hero!
-      rig.shadowBlob.position.y = groundY3 + 0.10;
+      rig.shadowBlob.position.y = groundY3 + slopeBias + 0.10;
       const shScale = (c.def.style === 'grandpa' ? 1.85 : 2.35) * Math.max(0.45, 1 - heightOff * 0.04);
       rig.shadowBlob.scale.set(shScale, shScale, 1);
-      rig.auraRing.position.y = groundY3 + 0.12;
+      rig.auraRing.position.y = groundY3 + slopeBias + 0.12;
       rig.auraRing.visible = c.overdrive > 0 || c.killStreak >= 2 || c.isPlayer;
       rig.auraRing.rotation.z = time * 1.8;
 
@@ -2624,7 +2714,7 @@ window.Engine3D = (() => {
       const isStarfall = c.ascendTimer > 0 && c.ascendRole === 'bot';
       const dragonLift = isDragonRider ? (2.2 + Math.sin(time * 4.5) * 0.35) : 0;
 
-      rig.actorPivot.position.y = curY3 + hover + dragonLift;
+      rig.actorPivot.position.y = curY3 + slopeBias + hover + dragonLift;
       const ang = c.visualAngle !== undefined ? c.visualAngle : c.angle;
       rig.actorPivot.rotation.y = Math.atan2(Math.cos(ang), Math.sin(ang));
 
@@ -2632,7 +2722,7 @@ window.Engine3D = (() => {
       if (rig.trapRing) {
         rig.trapRing.visible = (c.trapped || 0) > 0;
         if (rig.trapRing.visible) {
-          rig.trapRing.position.y = groundY3 + 0.18;
+          rig.trapRing.position.y = groundY3 + slopeBias + 0.18;
           const tp = 0.92 + Math.sin(time * 12) * 0.12;
           rig.trapRing.scale.set(tp, tp, 1);
           rig.trapRing.rotation.z = time * 1.4;
@@ -3043,7 +3133,7 @@ window.Engine3D = (() => {
     if (cursorRingMesh && state.cursorWorld) {
       cursorRingMesh.visible = player.respawn <= 0;
       const cx3 = state.cursorWorld.x * SCALE, cz3 = state.cursorWorld.y * SCALE;
-      cursorRingMesh.position.set(cx3, 0.34, cz3);
+      cursorRingMesh.position.set(cx3, sampleHillHeight(cx3, cz3, _cachedWalls, SCALE) + 0.34, cz3);
       const hot = Boolean(player.hoverTarget || state.attackMoveArmed);
       const u = cursorRingMesh.userData;
       u.cOuter.scale.setScalar(hot ? 1.12 : 0.96);
@@ -3098,7 +3188,7 @@ window.Engine3D = (() => {
       const lp = state.trackedLead;
       leadDotMesh.visible = Boolean(lp && state.trackedTarget && player.respawn <= 0);
       if (leadDotMesh.visible) {
-        leadDotMesh.position.set(lp.x * SCALE, 0.44, lp.y * SCALE);
+        leadDotMesh.position.set(lp.x * SCALE, sampleHillHeight(lp.x * SCALE, lp.y * SCALE, _cachedWalls, SCALE) + 0.44, lp.y * SCALE);
       }
     }
     if (rangeRingMesh && state.attackMoveArmed) {
