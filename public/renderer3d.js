@@ -6,10 +6,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildBotWChampionFromGlb, buildPS2JungleMonster, buildPS2Minion, buildDragonMountMesh, buildSculptedMonsterFromGlb, buildSculptedMinionFromGlb } from './championBuilder.js?v=94';
-import { getPS2EnvMaterials, createBotWToonMat, botwTimeUniform } from './ps2Textures.js?v=94';
+import { buildBotWChampionFromGlb, buildPS2JungleMonster, buildPS2Minion, buildDragonMountMesh, buildSculptedMonsterFromGlb, buildSculptedMinionFromGlb } from './championBuilder.js?v=94d';
+import { getPS2EnvMaterials, createBotWToonMat, botwTimeUniform } from './ps2Textures.js?v=94d';
 import { createVFXManager, VFX_TEX } from './vfx3d.js?v=94c';
-import { preloadAll2027Assets, loadEnvAsset, getEnvAsset, placeEnvModel, buildInstancedAssetGroup, createUnifiedPBRTerrain, createVolumetricSunbeams, createRealisticRiverWater, riverCenterX, sampleHillHeight } from './env2027.js?v=94';
+import { preloadAll2027Assets, loadEnvAsset, getEnvAsset, placeEnvModel, buildInstancedAssetGroup, createUnifiedPBRTerrain, createVolumetricSunbeams, createRealisticRiverWater, riverCenterX, sampleHillHeight } from './env2027.js?v=94d';
 
 // Ultra-Fast Living Breath-of-the-Wild x League 3D Arena Renderer (v=70)
 // - Cohesive Blender-sculpted BotW champions, LoL/Dota x BotW monsters/minions & Sanctuary Citadel!
@@ -37,12 +37,12 @@ const _scratchUp = new THREE.Vector3(0, 1, 0);
 // Preload ALL 10 custom stylized Breath-of-the-Wild champions + standardized 19-clip rotation-only animation pack!
 const BOTW_CHAMP_IDS = ['jb', 'abu', 'uncle_lu', 'icy_bur', 'demon', 'ultra', 'smoke', 'sprite626', 'jay_money', 'king_jan_un'];
 BOTW_CHAMP_IDS.forEach((cid) => {
-  gltfLoader.load(`/models/botw_champions/${cid}.glb?v=94`, (gltf) => {
+  gltfLoader.load(`models/botw_champions/${cid}.glb?v=94`, (gltf) => {
     glbCache.botwChamps[cid] = gltf;
     glbLoadedCount++;
   }, undefined, () => {});
 });
-gltfLoader.load('/models/botw_anims.glb?v=94', (gltf) => {
+gltfLoader.load('models/botw_anims.glb?v=94', (gltf) => {
   glbCache.botwAnims = (gltf.animations || []).map((clip) => {
     const qTracks = clip.tracks.filter((tr) => tr.name.endsWith('.quaternion'));
     return new THREE.AnimationClip(clip.name, clip.duration, qTracks.length ? qTracks : clip.tracks);
@@ -67,7 +67,7 @@ function bindBotWClipsToModel(clips, model) {
 function ensureAIMonsterLoaded(key) {
   if (!key || glbCache.aiMonsters[key] || aiMonsterLoading.has(key)) return;
   aiMonsterLoading.add(key);
-  gltfLoader.load(`/models/ai_monsters/${key}.glb?v=94`, (gltf) => {
+  gltfLoader.load(`models/ai_monsters/${key}.glb?v=94`, (gltf) => {
     const box = new THREE.Box3().setFromObject(gltf.scene);
     const sz = new THREE.Vector3();
     const ctr = new THREE.Vector3();
@@ -478,7 +478,7 @@ window.Engine3D = (() => {
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     pmrem.compileEquirectangularShader();
-    new RGBELoader().load('/assets/hdri/valley_1k.hdr', (hdrTex) => {
+    new RGBELoader().load('assets/hdri/valley_1k.hdr', (hdrTex) => {
       hdrTex.mapping = THREE.EquirectangularReflectionMapping;
       scene.environment = pmrem.fromEquirectangular(hdrTex).texture;
       if ('environmentIntensity' in scene) scene.environmentIntensity = 0.48;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createBotWToonMat, convertGltfToBotWToon, getPainterlyToonGradient } from './ps2Textures.js?v=94';
+import { createBotWToonMat, convertGltfToBotWToon, getPainterlyToonGradient } from './ps2Textures.js?v=94d';
 
 // 2027 Next-Gen Environment Engine for SHIESTY — Sovereign's Reach
 // - Unified 4-layer PolyHaven 1K PBR splat-mapped displaced 3D terrain (carved river canyon + foothills!)
@@ -7,9 +7,9 @@ import { createBotWToonMat, convertGltfToBotWToon, getPainterlyToonGradient } fr
 // - Real PolyHaven 1K photogrammetric cliff rocks, mossy boulders, shrubs & medieval props
 // - Volumetric golden-hour sunbeam shafts drifting over lanes and river valley!
 
-const ENV_GLB_BASE = '/models/env_2027/';
-const PH_GLB_BASE = '/models/ph/';
-const BOTW_ENV_BASE = '/models/botw_env/';
+const ENV_GLB_BASE = 'models/env_2027/';
+const PH_GLB_BASE = 'models/ph/';
+const BOTW_ENV_BASE = 'models/botw_env/';
 
 const envGlbCache = new Map();
 const envGlbLoading = new Set();
@@ -425,7 +425,7 @@ export function createUnifiedPBRTerrain(W, H, TOP_Y, BOT_Y, SCALE, JUNGLE_TRAILS
       fb.colorSpace = THREE.SRGBColorSpace; fb.needsUpdate = true;
       return fb;
     }
-    const t = _tl.load(`/assets/textures/env/${file}?v=94`);
+    const t = _tl.load(`assets/textures/env/${file}?v=94`);
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
     t.colorSpace = THREE.SRGBColorSpace;

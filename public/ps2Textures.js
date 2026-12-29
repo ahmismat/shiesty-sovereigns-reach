@@ -1078,45 +1078,45 @@ export function getPS2EnvMaterials() {
   const cliffCapDireTex = direTex.clone(); cliffCapDireTex.needsUpdate = true; cliffCapDireTex.repeat.set(3, 2);
 
   // Real 1K PolyHaven PBR maps (diffuse + normal + roughness, anisotropy 8!) -> true AAA surface depth!
-  const pbrGrassDiff = loadPBR('/assets/pbr/aerial_grass_rock_diff.jpg', 18, 12, true);
-  const pbrGrassNor = loadPBR('/assets/pbr/aerial_grass_rock_nor.jpg', 18, 12, false);
-  const pbrGrassRough = loadPBR('/assets/pbr/aerial_grass_rock_rough.jpg', 18, 12, false);
+  const pbrGrassDiff = loadPBR('assets/pbr/aerial_grass_rock_diff.jpg', 18, 12, true);
+  const pbrGrassNor = loadPBR('assets/pbr/aerial_grass_rock_nor.jpg', 18, 12, false);
+  const pbrGrassRough = loadPBR('assets/pbr/aerial_grass_rock_rough.jpg', 18, 12, false);
 
-  const pbrJungleDiff = loadPBR('/assets/pbr/aerial_grass_rock_diff.jpg', 15, 11, true);
-  const pbrJungleNor = loadPBR('/assets/pbr/aerial_grass_rock_nor.jpg', 15, 11, false);
-  const pbrJungleRough = loadPBR('/assets/pbr/aerial_grass_rock_rough.jpg', 15, 11, false);
+  const pbrJungleDiff = loadPBR('assets/pbr/aerial_grass_rock_diff.jpg', 15, 11, true);
+  const pbrJungleNor = loadPBR('assets/pbr/aerial_grass_rock_nor.jpg', 15, 11, false);
+  const pbrJungleRough = loadPBR('assets/pbr/aerial_grass_rock_rough.jpg', 15, 11, false);
 
-  const pbrDireDiff = loadPBR('/assets/pbr/aerial_grass_rock_diff.jpg', 14, 10, true);
-  const pbrDireNor = loadPBR('/assets/pbr/aerial_grass_rock_nor.jpg', 14, 10, false);
-  const pbrDireRough = loadPBR('/assets/pbr/aerial_grass_rock_rough.jpg', 14, 10, false);
+  const pbrDireDiff = loadPBR('assets/pbr/aerial_grass_rock_diff.jpg', 14, 10, true);
+  const pbrDireNor = loadPBR('assets/pbr/aerial_grass_rock_nor.jpg', 14, 10, false);
+  const pbrDireRough = loadPBR('assets/pbr/aerial_grass_rock_rough.jpg', 14, 10, false);
 
-  const pbrCobbleDiff = loadPBR('/assets/pbr/cobblestone_floor_01_diff.jpg', 18, 3, true);
-  const pbrCobbleNor = loadPBR('/assets/pbr/cobblestone_floor_01_nor.jpg', 18, 3, false);
-  const pbrCobbleRough = loadPBR('/assets/pbr/cobblestone_floor_01_rough.jpg', 18, 3, false);
+  const pbrCobbleDiff = loadPBR('assets/pbr/cobblestone_floor_01_diff.jpg', 18, 3, true);
+  const pbrCobbleNor = loadPBR('assets/pbr/cobblestone_floor_01_nor.jpg', 18, 3, false);
+  const pbrCobbleRough = loadPBR('assets/pbr/cobblestone_floor_01_rough.jpg', 18, 3, false);
 
-  const pbrCourtDiff = loadPBR('/assets/pbr/cobblestone_floor_01_diff.jpg', 4, 14, true);
-  const pbrCourtNor = loadPBR('/assets/pbr/cobblestone_floor_01_nor.jpg', 4, 14, false);
-  const pbrCourtRough = loadPBR('/assets/pbr/cobblestone_floor_01_rough.jpg', 4, 14, false);
+  const pbrCourtDiff = loadPBR('assets/pbr/cobblestone_floor_01_diff.jpg', 4, 14, true);
+  const pbrCourtNor = loadPBR('assets/pbr/cobblestone_floor_01_nor.jpg', 4, 14, false);
+  const pbrCourtRough = loadPBR('assets/pbr/cobblestone_floor_01_rough.jpg', 4, 14, false);
 
-  const pbrBlvdDiff = loadPBR('/assets/pbr/cobblestone_floor_01_diff.jpg', 2, 2, true);
-  const pbrBlvdNor = loadPBR('/assets/pbr/cobblestone_floor_01_nor.jpg', 2, 2, false);
-  const pbrBlvdRough = loadPBR('/assets/pbr/cobblestone_floor_01_rough.jpg', 2, 2, false);
+  const pbrBlvdDiff = loadPBR('assets/pbr/cobblestone_floor_01_diff.jpg', 2, 2, true);
+  const pbrBlvdNor = loadPBR('assets/pbr/cobblestone_floor_01_nor.jpg', 2, 2, false);
+  const pbrBlvdRough = loadPBR('assets/pbr/cobblestone_floor_01_rough.jpg', 2, 2, false);
 
-  const pbrBrickDiff = loadPBR('/assets/pbr/brick_moss_001_diff.jpg', 3, 2, true);
-  const pbrBrickNor = loadPBR('/assets/pbr/brick_moss_001_nor.jpg', 3, 2, false);
-  const pbrBrickRough = loadPBR('/assets/pbr/brick_moss_001_rough.jpg', 3, 2, false);
+  const pbrBrickDiff = loadPBR('assets/pbr/brick_moss_001_diff.jpg', 3, 2, true);
+  const pbrBrickNor = loadPBR('assets/pbr/brick_moss_001_nor.jpg', 3, 2, false);
+  const pbrBrickRough = loadPBR('assets/pbr/brick_moss_001_rough.jpg', 3, 2, false);
 
-  const pbrRockDiff = loadPBR('/assets/pbr/aerial_rocks_02_diff.jpg', 3, 2, true);
-  const pbrRockNor = loadPBR('/assets/pbr/aerial_rocks_02_nor.jpg', 3, 2, false);
-  const pbrRockRough = loadPBR('/assets/pbr/aerial_rocks_02_rough.jpg', 3, 2, false);
+  const pbrRockDiff = loadPBR('assets/pbr/aerial_rocks_02_diff.jpg', 3, 2, true);
+  const pbrRockNor = loadPBR('assets/pbr/aerial_rocks_02_nor.jpg', 3, 2, false);
+  const pbrRockRough = loadPBR('assets/pbr/aerial_rocks_02_rough.jpg', 3, 2, false);
 
-  const pbrDirtDiff = loadPBR('/assets/pbr/brown_mud_leaves_01_diff.jpg', 12, 1, true);
-  const pbrDirtNor = loadPBR('/assets/pbr/brown_mud_leaves_01_nor.jpg', 12, 1, false);
-  const pbrDirtRough = loadPBR('/assets/pbr/brown_mud_leaves_01_rough.jpg', 12, 1, false);
+  const pbrDirtDiff = loadPBR('assets/pbr/brown_mud_leaves_01_diff.jpg', 12, 1, true);
+  const pbrDirtNor = loadPBR('assets/pbr/brown_mud_leaves_01_nor.jpg', 12, 1, false);
+  const pbrDirtRough = loadPBR('assets/pbr/brown_mud_leaves_01_rough.jpg', 12, 1, false);
 
-  const pbrSandDiff = loadPBR('/assets/pbr/coast_sand_rocks_02_diff.jpg', 2, 18, true);
-  const pbrSandNor = loadPBR('/assets/pbr/coast_sand_rocks_02_nor.jpg', 2, 18, false);
-  const pbrSandRough = loadPBR('/assets/pbr/coast_sand_rocks_02_rough.jpg', 2, 18, false);
+  const pbrSandDiff = loadPBR('assets/pbr/coast_sand_rocks_02_diff.jpg', 2, 18, true);
+  const pbrSandNor = loadPBR('assets/pbr/coast_sand_rocks_02_nor.jpg', 2, 18, false);
+  const pbrSandRough = loadPBR('assets/pbr/coast_sand_rocks_02_rough.jpg', 2, 18, false);
 
   // Soft feathered alpha mask so PolyHaven mud/leaf trails blend seamlessly into meadow grass!
   const dirtAlphaTex = makeSmoothCanvas(64, 128, (ctx, w, h) => {

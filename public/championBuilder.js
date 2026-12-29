@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { getPS2ChampionFaceMat, getPS2ChampionArmorMat, createBotWToonMat, convertGltfToBotWToon } from './ps2Textures.js?v=94';
+import { getPS2ChampionFaceMat, getPS2ChampionArmorMat, createBotWToonMat, convertGltfToBotWToon } from './ps2Textures.js?v=94d';
 
 // Sculpted Retro PS2 / Zelda-meets-OSRS Low-Poly Faceted 3D Builder
 // - Ultra-fast MeshLambertMaterial (zero PBR Cook-Torrance ALU overhead!)
@@ -1522,11 +1522,11 @@ let _dragonScaleNor = null, _dragonScaleRough = null, _dragonWingTex = null;
 function loadDragonScaleMaps() {
   if (!_dragonScaleNor) {
     const tl = new THREE.TextureLoader();
-    _dragonScaleNor = tl.load('/assets/pbr/aerial_rocks_02_nor.jpg');
+    _dragonScaleNor = tl.load('assets/pbr/aerial_rocks_02_nor.jpg');
     _dragonScaleNor.wrapS = _dragonScaleNor.wrapT = THREE.RepeatWrapping;
     _dragonScaleNor.repeat.set(3.5, 3.5);
     _dragonScaleNor.colorSpace = THREE.NoColorSpace;
-    _dragonScaleRough = tl.load('/assets/pbr/aerial_rocks_02_rough.jpg');
+    _dragonScaleRough = tl.load('assets/pbr/aerial_rocks_02_rough.jpg');
     _dragonScaleRough.wrapS = _dragonScaleRough.wrapT = THREE.RepeatWrapping;
     _dragonScaleRough.repeat.set(3.5, 3.5);
     _dragonScaleRough.colorSpace = THREE.NoColorSpace;

@@ -259,7 +259,7 @@ assert.ok(fs.existsSync(path.join(pub, 'models', 'ai_monsters', 'minion_medic.gl
 const medicBuf = fs.readFileSync(path.join(pub, 'models', 'ai_monsters', 'minion_medic.glb'));
 const medicGltf = JSON.parse(medicBuf.slice(20, 20 + medicBuf.readUInt32LE(12)).toString('utf8'));
 assert.ok((medicGltf.animations || []).length >= 3, 'minion_medic.glb must have >=3 embedded animations');
-[['hud2027.css', 'v=94'], ['shop2027.css', 'v=94'], ['shop2027.js', 'v=94'], ['supabaseClient.js', 'v=94'], ['multiplayer.js', 'v=94']].forEach(([f, v]) => {
+[['hud2027.css', 'v=94'], ['shop2027.css', 'v=94'], ['shop2027.js', 'v=94'], ['supabaseClient.js', 'v=94d'], ['multiplayer.js', 'v=94d']].forEach(([f, v]) => {
   assert.ok(fs.existsSync(path.join(pub, f)), `Missing v=84 file ${f}`);
   assert.ok(htmlSrc.includes(`${f}?${v}`), `index.html missing ${f}?${v} link`);
 });

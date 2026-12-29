@@ -96,9 +96,21 @@ window.ShiestySupabase = (() => {
 
   async function init() {
     try {
-      const res = await fetch('/api/config', { cache: 'no-store' });
-      if (res.ok) config = await res.json();
+      const res = await fetch('./api/config', { cache: 'no-store' });
+      if (res.ok) {
+        const parsed = await res.json();
+        if (parsed && parsed.supabaseUrl) config = parsed;
+      }
     } catch (_) {}
+    if (!config || !config.supabaseUrl) {
+      try {
+        const res2 = await fetch('./supabase.config.json', { cache: 'no-store' });
+        if (res2.ok) {
+          const parsed2 = await res2.json();
+          if (parsed2 && parsed2.supabaseUrl) config = parsed2;
+        }
+      } catch (_) {}
+    }
 
     if (config && config.supabaseUrl && config.supabasePublishableKey && window.supabase && window.supabase.createClient) {
       try {
@@ -455,6 +467,7 @@ window.ShiestySupabase = (() => {
   return {
     init,
     getState,
+    getClient: () => client,
     onChange,
     computeRank,
     computeMatchMmrDelta,
